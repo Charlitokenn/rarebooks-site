@@ -4,12 +4,14 @@
 // signed 404 drops it and the sign up goes on as new; anything else answers 503 and keeps it.
 
 import type { APIRoute } from "astro";
+import { env } from "cloudflare:workers";
 
 import { AppConfig } from "../../../constants";
 import { ControlUnreachable, callControl } from "../../../lib/onboarding/control.ts";
 import { failure, json, readJson } from "../../../lib/onboarding/http.ts";
 import { signupOverLimit } from "../../../lib/onboarding/limits.ts";
 import { verifiedOwner } from "../../../lib/onboarding/owner.ts";
+import { posthogDistinctId } from "../../../lib/onboarding/posthog-id.ts";
 import { earlierSignup } from "../../../lib/onboarding/earlier.ts";
 import { deleteSignup, saveSignup, signupByUser } from "../../../lib/onboarding/signups.ts";
 import { turnstilePassed } from "../../../lib/onboarding/turnstile.ts";
@@ -83,6 +85,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
       company_name: company,
       subdomain: typeof data.subdomain === "string" ? data.subdomain : "",
       time_zone: timeZone(data.time_zone),
+      // The marketing visit's anonymous id, only when the cookie holds a valid one (spec 0027 AC-17).
+      ...withPosthogId(request),
     });
   } catch (error) {
     if (!(error instanceof ControlUnreachable)) {
@@ -116,3 +120,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
   return failure("We couldn't start your site just now. Try again.", 503);
 };
+
+/** `{ posthog_distinct_id }` from the PostHog cookie, or nothing; never fails the sign up (spec 0027 AC-17). */
+function withPosthogId(request: Request): { posthog_distinct_id?: string } {
+  const id = posthogDistinctId(request.headers.get("Cookie"), env.PUBLIC_POSTHOG_KEY);
+  return id ? { posthog_distinct_id: id } : {};
+}
