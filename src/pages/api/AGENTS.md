@@ -16,6 +16,7 @@ The Worker's JSON endpoints, called by the React islands on the marketing pages 
 ## Conventions
 
 - Each route reads the raw body with `request.text()` and parses JSON itself (some also accept form posts), answering 400 `{ message }` on bad JSON.
+- `onboarding/signup.ts` passes the visitor's PostHog anonymous id to `request_site`, read from the `ph_<PUBLIC_POSTHOG_KEY>_posthog` cookie by `src/lib/onboarding/posthog-id.ts`, which never throws, so a sign up never fails on it (spec 0027 AC-17).
 - Secrets used here: `RESEND_API_KEY`, `CLICKPESA_CLIENT_ID`, `CLICKPESA_API_KEY`, `CONTROL_SIGNING_SECRET` (the control site's `marketing_secret`), `TURNSTILE_SECRET_KEY`; Clerk keys are read by `@clerk/astro` and `@clerk/backend`. Never log them.
 
 ## Gotchas
