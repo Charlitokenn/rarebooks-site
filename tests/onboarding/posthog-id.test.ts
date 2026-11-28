@@ -35,3 +35,9 @@ test("another project's cookie and an empty key give no id", () => {
   assert.equal(posthogDistinctId(cookie({ distinct_id: ID }), "phc_other"), undefined);
   assert.equal(posthogDistinctId(cookie({ distinct_id: ID }), ""), undefined);
 });
+
+test("the project's own cookie is found beside another project's", () => {
+  // covers: AC-17
+  const other = `ph_phc_other_posthog=${encodeURIComponent(JSON.stringify({ distinct_id: "other-id" }))}`;
+  assert.equal(posthogDistinctId(`${other}; ${cookie({ distinct_id: ID })}`, KEY), ID);
+});
