@@ -39,6 +39,29 @@ Only a **Books Manager** or a **System Manager** can make and change price lists
 
 Add only one price for each item and unit. If **Enable UOM Conversion** is on, you can add a price for each unit of an item, such as `Unit` and `Box`. See [Inventory Settings](/inventory/inventory-settings/).
 
+## Import Price Lists
+
+You can load many price lists, with their item rates, from a spreadsheet in the Import Wizard. Only a **Books Manager** or a **System Manager** can import price lists, and **Price List** shows in the Import Wizard only while price lists are turned on. See [Import Wizard](/getting-started/import-wizard/).
+
+1. Turn on price lists. See [Turn On Price Lists](#turn-on-price-lists).
+2. In the Import Wizard, select the **Price List** type, and click **Save template**.
+3. Put each item rate on its own row, and enter the price list name on every row of that list.
+4. Import the file.
+
+For example:
+
+| Name | For Sales | For Purchase | Item (Item Prices) | Unit Type (Item Prices) | Rate (Item Prices) |
+| --- | --- | --- | --- | --- | --- |
+| Wholesale | 1 | 0 | Pen | Box | 40 |
+| Wholesale | | | Ink | | 2.5 |
+| Retail | | | Pen | | 5 |
+
+- Leave **Unit Type** empty to use the unit of the item.
+- Leave **Is Price List Enabled**, **For Sales**, or **For Purchase** empty to use its default: enabled, for sales, and not for purchase.
+- Rates are in your company currency.
+- An import makes new price lists only. A list whose name exists already fails, and the list that exists does not change. To change rates, edit the list, or import a list with a new name.
+- If a list has two rates for the same item and unit, the whole list fails when you import it. Fix the rows, and click **Import data** again.
+
 ## Use a Price List on an Invoice
 
 1. Open a draft sales invoice, sales quote, or purchase invoice.
