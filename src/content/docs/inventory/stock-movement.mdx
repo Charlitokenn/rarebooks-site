@@ -57,9 +57,38 @@ When barcodes are on, type or scan a barcode in the **Barcode** field above the 
 
 When you submit, each **From** location must have enough stock on the date of the movement. See [Stock Quantity](/inventory/introduction-to-inventory/#stock-quantity).
 
+## Opening Stock
+
+When you start to use RareBooks, load the goods that you already own with a **Material Receipt** and tick **Opening stock**. The box shows only for a **Material Receipt**, next to the **Movement Type**.
+
+An opening stock receipt credits the **Opening Stock Equity** account of the [inventory settings](/inventory/inventory-settings/#accounts) instead of the **Stock Adjustment Acc.** The goods that you owned before are your capital, not income, so they do not show in your profit and loss. A receipt without the tick still posts to **Stock Adjustment**. Use a plain receipt to correct a stock count.
+
+These rules keep the opening stock the first stock of each item at each location:
+
+- A **Books User** can save an opening stock receipt, but only a **Books Manager** or a **System Manager** can submit it.
+- Each row needs a rate above zero. A row without a rate takes the rate of the item.
+- You cannot submit an opening stock row for an item that already has stock entries at that location, in any batch. A serial number that already has stock entries anywhere is also refused.
+- After you submit an opening stock receipt, no stock entry for its items at its locations can have the same date and time or an earlier one. This includes shipments, purchase receipts, and the shipments and receipts that invoices make. Date the entry after the opening stock.
+- **Opening Stock Equity** must be set in the inventory settings. The setup wizard sets it to **Opening Balance Equity** when your chart of accounts has that account.
+
+The **Stock Movement** list has an **Opening stock** column, and you can filter the list by **Opening stock**.
+
+### Fix a Wrong Opening Stock Receipt
+
+While no other document has moved stock of its items at its locations, cancel the receipt, click **Create** > **Duplicate**, correct it, and submit it again. The duplicate can use the same serial numbers. After other stock moved, enter a plain **Material Receipt** or **Material Issue** for the difference instead.
+
+### Opening Stock Entered Before This Box
+
+If you loaded your opening stock as a plain **Material Receipt**, its value is in **Stock Adjustment**, and it shows as income in your profit and loss. To correct it, make a [journal entry](/transactions/journal-entries/) with the same date as the receipt:
+
+| Account | Debit | Credit |
+| --- | --- | --- |
+| Stock Adjustment | The total amount of the receipt | |
+| Opening Balance Equity | | The total amount of the receipt |
+
 ## Ledger Entries
 
-When you submit a stock movement, RareBooks makes stock ledger entries. Each **From** location gets a negative entry, and each **To** location gets a positive entry. RareBooks also posts the net change in the stock value between the **Stock In Hand Acc.** and the **Stock Adjustment Acc.** of the [inventory settings](/inventory/inventory-settings/#accounts). In a **Manufacture** of one finished item, the finished goods get the value of the raw materials, so there is no accounting entry. When the finished goods are more than one item, each row keeps its **Rate**, and RareBooks posts the difference between the value of the finished goods and the value of the raw materials. A **Material Transfer** makes no accounting entries, because the total stock value does not change.
+When you submit a stock movement, RareBooks makes stock ledger entries. Each **From** location gets a negative entry, and each **To** location gets a positive entry. RareBooks also posts the net change in the stock value between the **Stock In Hand Acc.** and the **Stock Adjustment Acc.** of the [inventory settings](/inventory/inventory-settings/#accounts). An [opening stock](#opening-stock) receipt posts against **Opening Stock Equity** instead. In a **Manufacture** of one finished item, the finished goods get the value of the raw materials, so there is no accounting entry. When the finished goods are more than one item, each row keeps its **Rate**, and RareBooks posts the difference between the value of the finished goods and the value of the raw materials. A **Material Transfer** makes no accounting entries, because the total stock value does not change.
 
 To see the entries, click **View** > **Accounting entries** or **View** > **Stock entries**. On a phone, these are in the **…** menu in the header.
 
@@ -67,6 +96,6 @@ To see the entries, click **View** > **Accounting entries** or **View** > **Stoc
 
 Only a **Books Manager** or a **System Manager** can delete a stock movement. To cancel, click the **…** button in the page header, and then click **Cancel**. RareBooks removes the stock entries and reverses the accounting entries.
 
-You cannot cancel a movement when its stock cannot go back. For example, you cannot cancel a **Material Receipt** after its stock left the location. Cancel the later entries first.
+You cannot cancel a movement when its stock cannot go back. For example, you cannot cancel a **Material Receipt** after its stock left the location. Cancel the later entries first. You cannot cancel an opening stock receipt while any other document has stock entries for its items at its locations.
 
 To correct a cancelled movement, click **Create** > **Duplicate**.

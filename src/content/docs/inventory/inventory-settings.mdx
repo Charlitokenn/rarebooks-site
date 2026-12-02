@@ -38,8 +38,9 @@ RareBooks posts the value of the stock to these accounts when you submit a shipm
 | Stock Received But Not Billed Acc. | Stock Received But Not Billed | The value of the stock that you received but did not bill yet. |
 | Cost Of Goods Sold Acc. | Cost of Goods Sold | The cost of the stock that you shipped. |
 | Stock Adjustment Acc. | Stock Adjustment | The other side of a stock movement, such as a **Material Receipt**. |
+| Opening Stock Equity | Any account of root type Equity | The other side of an [opening stock](/inventory/stock-movement/#opening-stock) receipt. |
 
-Each list shows only ledger accounts of the account type in the table. To add an account, see [Create a New Account](/getting-started/chart-of-accounts/#create-a-new-account). For the entries that each document makes, see [Stock Accounts](/inventory/introduction-to-inventory/#stock-accounts).
+Each list shows only ledger accounts of the account type in the table. The setup wizard sets **Opening Stock Equity** only when your chart has an account named **Opening Balance Equity**. If it is empty, plain receipts still work, but you cannot submit opening stock. You can change it later, and later opening stock uses the new account, but you cannot clear it while a submitted opening stock receipt exists. To add an account, see [Create a New Account](/getting-started/chart-of-accounts/#create-a-new-account). For the entries that each document makes, see [Stock Accounts](/inventory/introduction-to-inventory/#stock-accounts).
 
 :::note
 If an account that a document needs is empty, you cannot submit the document.

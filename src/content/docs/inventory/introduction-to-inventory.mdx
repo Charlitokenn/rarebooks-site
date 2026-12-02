@@ -79,6 +79,7 @@ RareBooks posts the change in the stock value to the accounts of the [inventory 
 | Purchase invoice for a tracked item | Stock Received But Not Billed | The payable account, such as Creditors |
 | Shipment | Cost of Goods Sold | Stock In Hand |
 | Stock movement that adds stock value, such as a **Material Receipt** | Stock In Hand | Stock Adjustment |
+| Material Receipt with **Opening stock** ticked | Stock In Hand | Opening Stock Equity |
 | Stock movement that removes stock value, such as a **Material Issue** | Stock Adjustment | Stock In Hand |
 
 The purchase invoice and the purchase receipt cancel each other in **Stock Received But Not Billed**, so the stock value stays in **Stock In Hand**. A shipment then moves the value to **Cost of Goods Sold**. A **Material Transfer** makes no accounting entries.
@@ -87,8 +88,8 @@ The purchase invoice and the purchase receipt cancel each other in **Stock Recei
 
 1. Check the accounts and the default location in [Inventory Settings](/inventory/inventory-settings/).
 2. Make your products with **Track Inventory** selected.
-3. Record the stock that you have now with a [stock movement](/inventory/stock-movement/) of the type **Material Receipt**.
+3. Record the stock that you have now with a [stock movement](/inventory/stock-movement/) of the type **Material Receipt**, with **Opening stock** ticked.
 
 :::note[Opening Stock Value]
-A **Material Receipt** credits the **Stock Adjustment Acc.** So in your [opening entry](/getting-started/setup-opening-balances/), put the stock value on the **Stock Adjustment Acc.**, not on the **Stock In Hand Acc.** The two entries then cancel each other.
+An opening stock receipt credits **Opening Stock Equity**, so do not put the stock value in your [opening entry](/getting-started/setup-opening-balances/) as well. See [Opening Stock](/inventory/stock-movement/#opening-stock).
 :::
