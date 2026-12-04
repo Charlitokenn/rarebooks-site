@@ -32,7 +32,7 @@ The setup wizard fills the inventory and the accounts in the **POS Settings** ta
 | Field | Description |
 | --- | --- |
 | Inventory | The location that POS sales take stock from. |
-| Counter Cash Account | The cash account of the drawer. Cash payments for POS sales go to this account while the counter has an open shift. Without an open shift, they go to the account of the payment method. A POS profile can have its own **Counter Cash Account**. |
+| Counter Cash Account | The cash account of the drawer. Cash payments for POS sales go to the counter cash account of the shift that the sale was sold in, also a payment that you take after the shift closes. A POS profile can have its own **Counter Cash Account**. If it has none, the profile uses this one. |
 | Write Off Account | The expense account for the cash difference when you close a shift. |
 | Default Account | The receivable account of POS invoices. |
 | POS UI | **Classic** edits the values in the cart row. **Modern** opens a keypad for each value. |
