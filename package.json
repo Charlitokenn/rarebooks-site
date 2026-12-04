@@ -16,7 +16,8 @@
     "astro": "astro",
     "test": "node --test \"tests/**/*.test.ts\"",
     "screenshots": "node scripts/screenshots.mjs",
-    "screenshots:home": "node scripts/home-screenshots.mjs"
+    "screenshots:home": "node scripts/home-screenshots.mjs",
+    "screenshots:docs": "node scripts/docs-screenshots.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^13.7.0",

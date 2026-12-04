@@ -1,0 +1,97 @@
+---
+title: "Location Tracking"
+description: "Track your income and expenses by location, so you can see the profit of each shop or of all shops together."
+sidebar:
+  order: 5
+---
+
+Location tracking puts a location on your income and expenses. You can then see the Profit and Loss Statement, the General Ledger, and the dashboard for one shop, or for all shops together. You can also limit a user to the locations where they work.
+
+Location tracking is off by default. A shop with one location sees no change until you turn it on. The locations are the same locations that hold your stock. See [Locations](/inventory/introduction-to-inventory/#locations).
+
+## Turn On Location Tracking
+
+You need at least two locations. To add a location, search for `Location` in [Quick Search](/getting-started/quick-search/), open the **List** result, and click **New**.
+
+1. Click **Setup** > **Settings** in the sidebar.
+2. In the **General** tab, turn on **Track income and expenses by location**.
+3. Click **Save** and click **Yes** to reload RareBooks.
+
+Only a **Books Manager** or a **System Manager** can change this setting. If the site has fewer than two locations, RareBooks shows "Add a second location before tracking income and expenses by location." While tracking is on, you cannot delete a location if that leaves fewer than two.
+
+When you turn it on, RareBooks fills the location of your past documents in the background, where it can work out the location. For example, a POS sale takes the location of its profile, and an invoice takes the location of its automatic shipment. Documents where RareBooks cannot work out the location show as **No location** in the reports.
+
+When you turn it off, RareBooks hides every location field, column, and filter, and the location picker of the dashboard. It keeps the locations that your documents already have, so you get them back when you turn it on again.
+
+## Where Each Document Gets Its Location
+
+While tracking is on, sales invoices, purchase invoices, expenses, and payments have a **Location** field. RareBooks fills it for you, in this order:
+
+1. Your default location. This is the location where your user has **Default** selected in the **Users** table. See [Limit Users to Locations](#limit-users-to-locations).
+2. Your only location, when you are listed on one location.
+3. The default location of the document type: the **Shipment Location** for a sales invoice, the **Purchase Receipt Location** for a purchase invoice, or the [Default Location](/inventory/inventory-settings/#default-location) for an expense or a payment.
+
+If RareBooks finds no location, select one. You cannot save the document without a location. The same rules apply when you import documents with the [Import Wizard](/getting-started/import-wizard/), which has a **Location** column for these documents and for journal entry rows.
+
+Some documents always take their location from a different document:
+
+| Document | Location |
+| --- | --- |
+| POS sale | The **Inventory** of its POS profile. You cannot change it. See [POS Profile](/transactions/point-of-sale/#pos-profile). |
+| Return of an invoice | The location of the original invoice. |
+| POS return | The **Inventory** of the POS profile that gives the refund. |
+| Payment | The location of the invoices that it pays, when all of them have the same location. If they have different locations, or no location, select one. |
+| Journal entry | Each row has its own **Location**. Every row needs a location, also the bank and cash rows. So you can split one bill, such as the rent, across two shops. |
+| Automatic shipment or purchase receipt | Moves the stock at the location of the invoice. See [Automatic Shipments](/transactions/sales-invoice/#automatic-shipments). |
+
+The value of your stock is split by location too. A sale takes its cost of goods sold from the location that the stock left. A move of stock between two locations does not change the profit of either location.
+
+### Change the Location of a Submitted Document
+
+You cannot change the location of a submitted document. To correct it, cancel the document, click **Duplicate**, select the right location, and submit the new document.
+
+## Reports and Lists
+
+The **Profit and Loss** and the **General Ledger** reports have a **Location** filter:
+
+| Option | Shows |
+| --- | --- |
+| **All locations** | The entries of all locations. This is the default. |
+| A location | Only the entries of that location. |
+| **No location** | Only the entries that have no location. This option shows only to users who see every location. |
+
+The General Ledger also has a **Location** column. The **Sales Invoices**, **Purchase Invoices**, and **Expenses** lists have a **Location** column, and you can filter them by location. On a phone, the location filter is in the filter sheet.
+
+The [Balance Sheet](/financial-reports/balance-sheet/) and the [Trial Balance](/financial-reports/trial-balance/) always show all locations together.
+
+## Dashboard
+
+While tracking is on, the [dashboard](/basics/dashboard/) shows a location picker next to the period. Select a location to see the invoice cards and the charts of that location only.
+
+![Dashboard with the location picker open, which lists All locations, each location, and No location.](/images/docs/books-docs-location-tracking-1-dashboard-picker-v4.png)
+
+RareBooks remembers your pick in this browser. The **Account balances** card does not follow the picker. It always shows all locations.
+
+## Limit Users to Locations
+
+Each location has a **Users** table. A user who is listed on one or more locations sees only those locations. A user who is not listed on any location sees every location.
+
+1. Search for `Location` in [Quick Search](/getting-started/quick-search/), open the **List** result, and click the location.
+2. In the **Users** table, click **Add Row** and select the **User**.
+3. To make this the location that the user's new documents start with, select **Default**. A user can have only one default location.
+4. Click **Save**.
+
+![Location form for Branch with the Users table, which lists one user with Default selected.](/images/docs/books-docs-location-tracking-2-location-users-v4.png)
+
+Only a **Books Manager** or a **System Manager** can see and change the **Users** table. The **Administrator** user always sees every location.
+
+When you remove a user from the last location they are listed on, RareBooks warns that the user can now see every location. You cannot remove a user from a location while they have a POS shift open there. Close the shift first.
+
+While tracking is on, a user who is limited to some locations:
+
+- Sees only the documents and ledger entries of their locations, in the lists, the forms, the reports, and the dashboard. Documents with no location are hidden from them.
+- Sees a journal entry, a shipment, a purchase receipt, or a stock movement only when all its rows are at their locations.
+- Cannot open the **Balance Sheet** or the **Trial Balance**, and does not see the **Account balances** card, because these always show all locations.
+- Does not see **No location** in the filters.
+
+For the roles, see [Roles and Permissions](/getting-started/roles-and-permissions/).

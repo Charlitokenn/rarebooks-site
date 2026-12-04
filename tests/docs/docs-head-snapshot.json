@@ -169,6 +169,16 @@
     "description": "Customize Form adds your own fields to the forms of RareBooks.",
     "canonical": "https://rarebooks.cc/settings/customize-form/"
   },
+  "/settings/location-tracking/": {
+    "title": "Location Tracking | RareBooks",
+    "description": "Track your income and expenses by location, so you can see the profit of each shop or of all shops together.",
+    "canonical": "https://rarebooks.cc/settings/location-tracking/"
+  },
+  "/settings/notifications/": {
+    "title": "Notifications | RareBooks",
+    "description": "Get push notifications on your phone or computer when a customer pays, when stock runs low, and before your subscription ends.",
+    "canonical": "https://rarebooks.cc/settings/notifications/"
+  },
   "/settings/number-series/": {
     "title": "Number Series | RareBooks",
     "description": "A number series names documents with a prefix and a number, such as SINV-1001.",

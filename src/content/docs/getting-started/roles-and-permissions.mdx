@@ -52,7 +52,8 @@ RareBooks makes the accounting, stock, and loyalty point ledger entries when you
 - Only a Books Manager can delete a quote, an invoice, a payment, or a stock document. A cancelled document stays as the record that it was cancelled.
 - A Books Cashier sells and takes returns only in the POS. A Books Cashier cannot save a sales invoice that is not a POS sale, or return one.
 - A Books Cashier cannot cancel a sale. To correct a sale, make a return in the POS. A Books Cashier sees all sales invoices, so a cashier can return a POS sale that another cashier made.
-- Each cashier opens and closes their own POS shift. A Books Cashier sees only their own shifts. A Books User or a Books Manager sees the shifts of all cashiers, and can close the open shift of a cashier.
+- Each POS profile has its own shift. The users listed on a profile, and every Books Manager, can open and close its shift. See [POS Profile](/transactions/point-of-sale/#pos-profile).
+- When location tracking is on, a user listed on the **Users** table of some locations sees only the documents of those locations, and cannot open the Balance Sheet or the Trial Balance. See [Location Tracking](/settings/location-tracking/).
 - A Books Cashier does not make payments directly. The POS makes the payment of each sale. A cashier sees only these payments, and does not see purchase payments.
 - Only a Books Manager sees the value of stock. A Books User sees the quantities, but not the valuation rate or the stock value.
 - The server fills the accounts of the documents that a Books User makes, such as the account of an invoice and the cash or bank account of a payment. A Books User does not see these accounts. To let a Books User pay into different bank accounts, make a payment method for each bank account.

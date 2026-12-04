@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-Use the POS to sell over the counter. RareBooks records each sale as a sales invoice and records each payment. Each cashier sells in their own POS shift, which starts and ends with a count of the cash in their drawer.
+Use the POS to sell over the counter. RareBooks records each sale as a sales invoice and records each payment. Each counter sells in its own POS shift, which starts and ends with a count of the cash in its drawer.
 
 ## Turn On POS
 
@@ -15,7 +15,7 @@ Use the POS to sell over the counter. RareBooks records each sale as a sales inv
 4. Open **Settings** again. In the **Inventory** tab, turn on **Enable Point of Sale**.
 5. Click **Save** and click **Yes** to reload RareBooks.
 
-**POS** now shows in the sidebar, and **Settings** has a **POS Settings** tab. Only a Books Manager or a System Manager can change the POS settings. You cannot turn off POS while a cashier has a shift open.
+**POS** now shows in the sidebar, and **Settings** has a **POS Settings** tab. Only a Books Manager or a System Manager can change the POS settings. You cannot turn off POS while any POS profile has a shift open.
 
 :::caution[POS Without Inventory]
 **Enable POS Without Inventory** in the **General** tab turns on POS without **Enable Inventory**. It also turns on barcodes, batches, serial numbers, and UOM conversion. You cannot turn off these settings later.
@@ -32,7 +32,7 @@ The setup wizard fills the inventory and the accounts in the **POS Settings** ta
 | Field | Description |
 | --- | --- |
 | Inventory | The location that POS sales take stock from. |
-| Counter Cash Account | The cash account of the drawer. Cash payments for POS sales go to this account while the cashier has an open shift. Without an open shift, they go to the account of the payment method. |
+| Counter Cash Account | The cash account of the drawer. Cash payments for POS sales go to this account while the counter has an open shift. Without an open shift, they go to the account of the payment method. A POS profile can have its own **Counter Cash Account**. |
 | Write Off Account | The expense account for the cash difference when you close a shift. |
 | Default Account | The receivable account of POS invoices. |
 | POS UI | **Classic** edits the values in the cart row. **Modern** opens a keypad for each value. |
@@ -43,9 +43,27 @@ For scale barcodes that hold the item code and the weight in grams, turn on **We
 
 ### POS Profile
 
-A POS profile keeps the settings of one counter or location, such as its **Inventory**, **POS Customer**, and receipt template. Each cashier selects a profile when they open a shift. Its values replace the same values in POS Settings and in the **Defaults** tab for the sales of that shift. The **POS Profile** field in POS Settings sets the profile that a new shift starts with.
+A POS profile keeps the settings of one counter or location, such as its **Inventory**, **POS Customer**, **Counter Cash Account**, and receipt template. Its values replace the same values in POS Settings and in the **Defaults** tab for the sales of that profile. To make a profile, search for `POS Profile` in [Quick Search](/getting-started/quick-search/), open the **List** result, and click **New**. Only a **Books Manager** or a **System Manager** can make or change a profile.
 
-For example, a shop with two locations makes one profile for each location, each with its own **Inventory**. The cashiers at each location select the profile of their location. A POS sale always prints with the receipt template of the profile that it was sold with.
+For example, a shop with two locations makes one profile for each location, each with its own **Inventory**. Each sale takes its stock from the **Inventory** of its profile, and its location too, when [location tracking](/settings/location-tracking/) is on. A POS sale always prints with the receipt template of the profile that it was sold with.
+
+| Field | Description |
+| --- | --- |
+| Inventory | The location that the sales of this profile take stock from. |
+| Counter Cash Account | Optional. The cash account of this counter's drawer. If it is empty, the profile uses the **Counter Cash Account** of POS Settings. |
+| Users | The users who can sell under this profile. A user can be listed on more than one profile. |
+
+Who can use which profile:
+
+- A user who is listed on one or more profiles can use only those profiles.
+- A user who is not listed on any profile uses the **POS Profile** of POS Settings. If POS Settings has no profile, they use the **Default counter**, which takes all its values from POS Settings.
+- A Books Manager or a System Manager can use every profile.
+
+RareBooks checks the profile on the server for each sale and each shift. A user who is not allowed on a profile cannot sell under it, also when you remove them from the **Users** table while their shift is open.
+
+If no profile lists any users, POS works with one shared profile: everyone sells under the **POS Profile** of POS Settings, with one open shift and the **Counter Cash Account** of POS Settings.
+
+While a profile has an open shift, you cannot change its **Inventory** or its **Counter Cash Account**. Close the shift first. You can change the **Users** table at any time.
 
 ### POS Defaults
 
@@ -53,13 +71,17 @@ The **Defaults** tab of **Settings** has the **POS Customer**, the button colors
 
 ## Open a Shift
 
-1. Click **POS** in the sidebar. If you do not have an open shift, the **Open POS shift** dialog opens.
-2. If the site has POS profiles, select the **POS Profile** of your counter.
-3. In **Cash in drawer**, enter the **Count** of each note and coin.
+1. Click **POS** in the sidebar.
+2. If you can use more than one profile, the **Choose a POS profile** dialog opens. It shows the location of each profile, and whether it has a shift open. Click your profile.
+3. If the profile does not have an open shift, the **Open POS shift** dialog opens. In **Cash in drawer**, enter the **Count** of each note and coin.
 4. In **Opening amounts**, enter the amount of each other payment method, if any.
 5. Click **Open shift**.
 
-Each user has their own shift, so several cashiers can sell at the same time. A user can have only one open shift. Give each cashier their own drawer, because each shift counts only the payments of its cashier. RareBooks submits a journal entry that moves the opening cash from the **Cash** account to the **Counter Cash Account**. When these accounts are the same, there is no journal entry.
+![Choose a POS profile dialog with two profiles, each with its location and whether a shift is open.](/images/docs/books-docs-transactional-entries-6-profile-picker-v4.png)
+
+RareBooks remembers your profile in this browser, so a shop's tablet opens on the profile of that shop. The page header shows the name of the profile. To sell under a different profile, click **Switch profile** in the page header. If you can use only one profile, RareBooks opens it directly.
+
+Each profile has one open shift at a time, not one for each user. All the users of a profile sell in the same shift and count the same drawer. Two profiles can each have an open shift at the same time, so two counters can sell at the same time. RareBooks submits a journal entry that moves the opening cash from the **Cash** account to the counter cash account of the profile. When these accounts are the same, there is no journal entry.
 
 ## Make a Sale
 
@@ -78,11 +100,12 @@ Each user has their own shift, so several cashiers can sell at the same time. A 
 RareBooks submits the invoice and a payment, and clears the cart. Inventory items ship from the POS inventory.
 
 - You cannot add an inventory item that has no stock.
-- You can submit a POS invoice, or take a payment for a POS invoice, only while you have an open shift.
+- You can submit a POS invoice only while its profile has an open shift.
+- The invoice shows the **POS Profile** and the **POS Opening Shift** that it was sold in.
 - If the customer gives more cash, the dialog shows **Change to return**. The payment records only the amount due.
 - To take less than the full amount, turn on **Enable Partial Payment** in the **General** tab of **Settings**. **Submit unpaid** submits the invoice without a payment.
 
-To keep a sale for later, click **Hold**. To open it again, click **Held** in the page header. All POS invoices also show in [Sales Invoices](/transactions/sales-invoice/).
+To keep a sale for later, click **Hold**. To open it again, click **Held** in the page header. **Held** shows only the sales of the current profile. A held sale stays with the profile that it was saved under, and any user of that profile can open it. All POS invoices also show in [Sales Invoices](/transactions/sales-invoice/).
 
 ## Return a Sale
 
@@ -96,7 +119,7 @@ Returns need **Enable Invoice Returns** in the **General** tab of **Settings**.
 
 To submit the return without a refund, click **Submit without refund**.
 
-A return does not need an open shift. Without an open shift, the refund comes from the account of the payment method, not from the **Counter Cash Account**.
+A return uses your current profile and its open shift, not the profile of the original sale. The profile must have an open shift. The stock goes back to the **Inventory** of that profile, and a cash refund counts in the close of that shift.
 
 ## Coupons, Loyalty Points, and Price Lists
 
@@ -122,26 +145,26 @@ To see all enquiries, search for `Item Enquiry` in [Quick Search](/getting-start
 
 ![Close POS shift dialog with the drawer count and the closing amounts of each method, with a cash difference of -2.00.](/images/docs/books-docs-transactional-entries-4-close-shift-v4.png)
 
-**Expected** is the opening amount, plus the POS payments that you took during the shift, minus the refunds that you gave. The device must be online to close a shift. RareBooks submits a journal entry that moves the counted cash from the **Counter Cash Account** to the **Cash** account. A cash difference goes to the **Write Off Account**.
+Any user of the profile, or a Books Manager, can close its shift, whoever opened it. **Expected** is the opening amount, plus the POS payments of the shift, minus the refunds of the shift. The sales of other profiles do not change it. The device must be online to close a shift. RareBooks submits a journal entry that moves the counted cash from the counter cash account of the shift to the **Cash** account. A cash difference goes to the **Write Off Account**.
 
-### Close a Cashier's Shift
+### Close a Shift From the List
 
-A Books User or a Books Manager can close the open shift of a different cashier, for example when the cashier forgets to close it.
+You can also close the open shift of a profile without the POS, for example when the cashier forgets to close it.
 
 1. Search for `POS Closing Shift` in [Quick Search](/getting-started/quick-search/) and open the **List** result.
 2. Click **New**.
-3. In **Opening Shift**, select the shift. The list shows the open shifts, grouped by cashier.
+3. In **Opening Shift**, select the open shift.
 4. Enter the counted cash and the closing amounts.
 5. Click **Save**.
 6. Click **Submit** and click **Yes**.
 
-To see all shifts, search for `POS Opening Shift`. The list shows the **Cashier**, the **POS Profile**, and the **Status** of each shift, such as **Open** or **Closed**. A Books Cashier sees only their own shifts.
+To see all shifts, search for `POS Opening Shift` or `POS Closing Shift`. The lists show the **POS Profile** of each shift, and you can filter them by **POS Profile**.
 
 ## Use POS on a Phone
 
 - The cart bar at the bottom shows the number of items and the grand total. Tap it to open the cart.
 - In the cart, tap a row to change its **Rate** and **Discount %**. To change the batch, the serial numbers, or the unit, use a computer.
-- The **…** button in the header has the other actions, such as **Return Sales Invoice** and **Close POS shift**.
+- The **…** button in the header has the other actions, such as **Return Sales Invoice**, **Switch profile**, and **Close POS shift**.
 - Tap the back arrow in the header to leave the POS.
 
 ![Phone POS cart sheet with two items, the totals, Hold, and Pay.](/images/docs/books-docs-transactional-entries-5-phone-cart-v4.png)

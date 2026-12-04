@@ -1,0 +1,61 @@
+---
+title: "Notifications"
+description: "Get push notifications on your phone or computer when a customer pays, when stock runs low, and before your subscription ends."
+sidebar:
+  order: 6
+---
+
+RareBooks can send push notifications to your phone or computer, also when RareBooks is closed. You get a notification when a customer pays, when an item reaches its reorder level, and before your subscription ends. You turn notifications on for each device that you use.
+
+## Turn On Notifications
+
+1. Open the account menu at the top of the sidebar. On a phone, the account menu is at the top of the menu sheet.
+2. In the **Help** group, click **Turn on notifications**.
+3. When the browser asks, allow notifications.
+
+RareBooks shows "Notifications are on for this device." Do this on each phone or computer where you want notifications.
+
+If you block the browser's prompt, RareBooks shows "Notifications are blocked. Allow them for this site in your browser settings." To turn them on later, allow notifications for your RareBooks site in the settings of your browser, and then click **Turn on notifications** again.
+
+:::note[On an iPhone or an iPad]
+Add RareBooks to your Home Screen first, and open it from there. Then turn on notifications. See [Install RareBooks](/getting-started/using-rarebooks-on-a-phone/#install-rarebooks).
+:::
+
+**Turn on notifications** shows only to users with their own email address. If it does not show in the menu, notifications are not set up on your site, or your browser does not support them.
+
+## Turn Off Notifications
+
+Open the account menu and click **Turn off notifications**. RareBooks shows "Notifications are off for this device." Your other devices still get notifications.
+
+When you click **Log out**, RareBooks also turns off notifications on that device. So the next person who uses the browser does not get your notifications.
+
+RareBooks stops sending notifications to a device that has not opened RareBooks for 90 days. To get them again, click **Turn on notifications** on that device.
+
+## Who Gets Notifications
+
+Users with the **Books Manager** or the **System Manager** role get the notifications, on each device where they turned them on. The user who submits the payment or the stock entry does not get its notification. Each notification is in the language of the user.
+
+## Events
+
+| Notification | When It Is Sent | Tap It To Open |
+| --- | --- | --- |
+| **Payment received** | When a customer pays, for example "Riya Kapoor paid $25.00". A POS sale sends one notification for the sale. A cancelled payment and a payment to a supplier send nothing. | The payment, or the POS invoice |
+| **Low stock** | When the stock of an item drops to its reorder level or lower, for example "Low stock: Cement 50kg bag". RareBooks sends it once. It sends it again only after the stock goes above the reorder level and then drops again. | The item |
+| **Daily low stock reminder** | Once a day, at about 08:00 in the time zone of your site, while items stay at or below their reorder level. One item shows its name. Two or more show as "Low stock items" with the count, and the first three items. | The item, or the [Stock Balance](/inventory/stock-balance/) report |
+| **Subscription** | When your trial or your subscription is about to end, when a payment is overdue, and when RareBooks turns read only. | The subscription page |
+
+Low stock uses the total stock of the item at all locations. To set the reorder level of an item, see [Reorder Level](/masters/items/#reorder-level).
+
+If RareBooks is open on the device, the notification still shows as a system notification. When you tap a notification, RareBooks opens the page in an open RareBooks tab, or in a new window.
+
+## Notifications Settings
+
+The **Notifications** tab of **Settings** turns each event on or off for the whole shop. All four events are on by default.
+
+![Notifications tab of the settings with the Payment received, Low stock, Daily low stock reminder, and Subscription switches.](/images/docs/books-docs-notifications-1-settings-tab-v4.png)
+
+1. Click **Setup** > **Settings** in the sidebar, and open the **Notifications** tab.
+2. Turn off the events that you do not want.
+3. Click **Save**.
+
+When an event is off, no user gets it on any device. When you turn it on again, RareBooks does not send the notifications that it skipped. Only a **Books Manager** or a **System Manager** sees and changes this tab. The tab shows only when notifications are set up on your site.
