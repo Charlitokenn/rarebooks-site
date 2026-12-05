@@ -93,7 +93,9 @@ async function fetchClickPesaPaymentMethods(authToken: string) {
       return getDefaultPaymentMethods();
     }
 
-    const data = await response.json();
+    const data = (await response.json()) as {
+      methods?: ReturnType<typeof getDefaultPaymentMethods>;
+    };
     return data.methods || getDefaultPaymentMethods();
   } catch {
     return getDefaultPaymentMethods();
