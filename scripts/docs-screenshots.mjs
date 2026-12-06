@@ -63,7 +63,12 @@ const SHOTS = [
     file: "books-docs-location-tracking-2-location-users-v4.png",
     route: `/books/edit/Location/${encodeURIComponent(BRANCH)}`,
     async ready(page) {
-      await page.getByText(SHOTS_USER).first().waitFor({ timeout: TIMEOUT });
+      // The Users table shows the user in a link field, so the email is an input's value, not page text.
+      await page.waitForFunction(
+        (user) => Array.from(document.querySelectorAll("input")).some((input) => input.value === user),
+        SHOTS_USER,
+        { timeout: TIMEOUT },
+      );
       await settle(page);
     },
   },
