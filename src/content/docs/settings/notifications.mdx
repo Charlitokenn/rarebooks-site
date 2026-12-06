@@ -1,11 +1,11 @@
 ---
 title: "Notifications"
-description: "Get push notifications on your phone or computer when a customer pays, when stock runs low, and before your subscription ends."
+description: "Get push notifications on your phone or computer when a customer pays, when stock runs low, and when your subscription needs a payment."
 sidebar:
   order: 6
 ---
 
-RareBooks can send push notifications to your phone or computer, also when RareBooks is closed. You get a notification when a customer pays, when an item reaches its reorder level, and before your subscription ends. You turn notifications on for each device that you use.
+RareBooks can send push notifications to your phone or computer, also when RareBooks is closed. You get a notification when a customer pays, when an item reaches its reorder level, and when your subscription needs a payment. You turn notifications on for each device that you use.
 
 ## Turn On Notifications
 
@@ -20,6 +20,8 @@ If you block the browser's prompt, RareBooks shows "Notifications are blocked. A
 :::note[On an iPhone or an iPad]
 Add RareBooks to your Home Screen first, and open it from there. Then turn on notifications. See [Install RareBooks](/getting-started/using-rarebooks-on-a-phone/#install-rarebooks).
 :::
+
+Only Books Managers and System Managers get notifications. A Books User or a Books Cashier can also click **Turn on notifications**, but RareBooks sends them none. See [Who Gets Notifications](#who-gets-notifications).
 
 **Turn on notifications** shows only to users with their own email address. If it does not show in the menu, notifications are not set up on your site, or your browser does not support them.
 
@@ -40,9 +42,9 @@ Users with the **Books Manager** or the **System Manager** role get the notifica
 | Notification | When It Is Sent | Tap It To Open |
 | --- | --- | --- |
 | **Payment received** | When a customer pays, for example "Riya Kapoor paid $25.00". A POS sale sends one notification for the sale. A cancelled payment and a payment to a supplier send nothing. | The payment, or the POS invoice |
-| **Low stock** | When the stock of an item drops to its reorder level or lower, for example "Low stock: Cement 50kg bag". RareBooks sends it once. It sends it again only after the stock goes above the reorder level and then drops again. | The item |
+| **Low stock** | When the stock of an item drops to its reorder level or lower, for example "Low stock: Cement 50kg bag". RareBooks sends it once. It sends it again only after the stock goes above the reorder level and then drops again. When you change the reorder level of an item, or turn on **Track Inventory**, RareBooks checks the stock at once, so a level above the current stock sends the notification when you save the item. | The item |
 | **Daily low stock reminder** | Once a day, at about 08:00 in the time zone of your site, while items stay at or below their reorder level. One item shows its name. Two or more show as "Low stock items" with the count, and the first three items. | The item, or the [Stock Balance](/inventory/stock-balance/) report |
-| **Subscription** | When your trial or your subscription is about to end, when a payment is overdue, and when RareBooks turns read only. | The subscription page |
+| **Subscription** | When your trial has ended and RareBooks turns read only soon, when your subscription is due for renewal, when a payment is overdue, and when RareBooks turns read only. | The subscription page |
 
 Low stock uses the total stock of the item at all locations. To set the reorder level of an item, see [Reorder Level](/masters/items/#reorder-level).
 

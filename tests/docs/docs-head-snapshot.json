@@ -176,7 +176,7 @@
   },
   "/settings/notifications/": {
     "title": "Notifications | RareBooks",
-    "description": "Get push notifications on your phone or computer when a customer pays, when stock runs low, and before your subscription ends.",
+    "description": "Get push notifications on your phone or computer when a customer pays, when stock runs low, and when your subscription needs a payment.",
     "canonical": "https://rarebooks.cc/settings/notifications/"
   },
   "/settings/number-series/": {

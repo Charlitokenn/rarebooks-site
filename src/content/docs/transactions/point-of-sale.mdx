@@ -58,6 +58,7 @@ Who can use which profile:
 - A user who is listed on one or more profiles can use only those profiles.
 - A user who is not listed on any profile uses the **POS Profile** of POS Settings. If POS Settings has no profile, they use the **Default counter**, which takes all its values from POS Settings.
 - A Books Manager or a System Manager can use every profile.
+- When you [limit a user to some locations](/settings/location-tracking/#limit-users-to-locations), they see only the profiles whose **Inventory** is at one of those locations, also when they are a Books Manager.
 
 RareBooks checks the profile on the server for each sale and each shift. A user who is not allowed on a profile cannot sell under it, also when you remove them from the **Users** table while their shift is open.
 
