@@ -8,7 +8,9 @@
 // --kwargs "{'currency': 'USD'}"`.
 //
 // Before it captures, the script makes, only when missing, a second location "Branch", a second POS profile
-// "Branch Counter" at Branch, and a demo user listed on Branch's Users table, then turns location tracking on.
+// "Branch Counter" at Branch, a demo user listed on Branch's Users table, and a Books Manager user
+// docs.manager@example.test whose password is BOOKS_SHOTS_PASSWORD, then turns location tracking on. An existing
+// manager user only gets its missing role or enabled flag; its password is never changed.
 // Running it again creates nothing more. This changes how the site looks for `screenshots:home` (location
 // columns and the dashboard picker show), so turn tracking off again before taking homepage shots.
 //
@@ -19,7 +21,9 @@
 //   bench --site shots-usd.localhost set-config books_fcm_web_config '{"placeholder": true}'
 //   bench --site shots-usd.localhost set-config books_fcm_vapid_key placeholder
 //
-// Without them, the Notifications shot is skipped with a message and the other shots are still written.
+// Push is never on for Administrator, so the Notifications shot is taken last, signed in as
+// docs.manager@example.test in its own browser session (spec 0032 AC-10). Without the placeholders, or when that
+// user can't sign in, the shot is skipped with a message naming the cause and the other shots are still written.
 //
 // Every shot is 1600 by 1000 pixels (deviceScaleFactor 1), like the other *-v4.png docs images, and is written
 // to public/images/docs/.
@@ -38,6 +42,10 @@ const SEED_PROFILE = "Kilima Counter";
 const BRANCH = "Branch";
 const BRANCH_PROFILE = "Branch Counter";
 const SHOTS_USER = "docs.shots@example.test";
+// Takes the Notifications shot: push is never on for Administrator (spec 0026 AC-2), and @example.test counts as a
+// real email (only @example.com is refused), so this Books Manager gets push and can read the tab (spec 0032 AC-10).
+const MANAGER_USER = "docs.manager@example.test";
+const MANAGER_ROLE = "Books Manager";
 
 // Profile fields that are not copied to the Branch profile: Frappe's own, and the ones the script sets.
 const NOT_COPIED = new Set([
@@ -86,6 +94,7 @@ const SHOTS = [
   {
     file: "books-docs-notifications-1-settings-tab-v4.png",
     route: "/books/settings?tab=NotificationSettings",
+    asManager: true,
     async ready(page) {
       const pushOn = await page.evaluate(() => Boolean(window.frappe?.boot?.books?.push));
       if (!pushOn) {
@@ -110,23 +119,28 @@ mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
 const skipped = [];
 try {
-  const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
-  // The support chat widget would cover part of every shot.
-  await context.route(/embed\.tawk\.to/, (route) => route.abort());
+  const context = await newShotContext();
   const page = await context.newPage();
-  await signIn(page);
-  await prepareDemoData(page);
+  const adminStatus = await signIn(page, "Administrator");
+  if (adminStatus !== 200) {
+    throw new Error(`Could not sign in to ${SITE} (HTTP ${adminStatus}); check BOOKS_SHOTS_PASSWORD.`);
+  }
+  const managerSkip = await prepareDemoData(page);
 
   for (const shot of SHOTS) {
     const target = `${SITE}${shot.route}`;
+    // The manager's shot gets its own session, so the other shots stay as Administrator.
+    const shotContext = shot.asManager ? await newShotContext() : null;
     try {
-      const response = await page.goto(target, { waitUntil: "networkidle", timeout: TIMEOUT });
+      const shotPage = shotContext ? await shotContext.newPage() : page;
+      if (shot.asManager) await signInManager(shotPage, managerSkip);
+      const response = await shotPage.goto(target, { waitUntil: "networkidle", timeout: TIMEOUT });
       if (!response?.ok()) throw new Error(`HTTP ${response?.status()}`);
-      await shot.ready(page);
-      if (await page.getByTestId("subscription-banner").count()) {
+      await shot.ready(shotPage);
+      if (await shotPage.getByTestId("subscription-banner").count()) {
         throw new Error("a subscription banner is showing; use an unmanaged demo site");
       }
-      await page.screenshot({ path: join(OUT, shot.file) });
+      await shotPage.screenshot({ path: join(OUT, shot.file) });
       console.log(`${shot.file}: ${target}`);
     } catch (error) {
       if (error instanceof SkipShot) {
@@ -135,6 +149,8 @@ try {
         continue;
       }
       throw new Error(`${shot.file} failed at ${target}: ${error.message.split("\n")[0]}`);
+    } finally {
+      await shotContext?.close();
     }
   }
   await context.close();
@@ -163,24 +179,43 @@ function assertLocal(address) {
   }
 }
 
-// Signs in from the page: Chromium resolves *.localhost to this machine, Node's own requests don't.
-async function signIn(page) {
+/** A browser session for shots: 1600 by 1000, with the support chat widget blocked (it would cover the shot). */
+async function newShotContext() {
+  const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+  await context.route(/embed\.tawk\.to/, (route) => route.abort());
+  return context;
+}
+
+// Signs in from the page: Chromium resolves *.localhost to this machine, Node's own requests don't. Opens the site
+// first, so the request has an origin, and returns the login status for the caller to judge.
+async function signIn(page, usr) {
   await page.goto(`${SITE}/api/method/ping`, { timeout: TIMEOUT });
   const status = await page.evaluate(
-    (pwd) =>
+    ({ usr, pwd }) =>
       fetch("/api/method/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ usr: "Administrator", pwd }),
+        body: JSON.stringify({ usr, pwd }),
       }).then((response) => response.status),
-    PASSWORD,
+    { usr, pwd: PASSWORD },
   );
-  if (status !== 200) throw new Error(`Could not sign in to ${SITE} (HTTP ${status}); check BOOKS_SHOTS_PASSWORD.`);
   // /books sets the session's CSRF token, which every write below sends.
-  await page.goto(`${SITE}/books/`, { waitUntil: "networkidle", timeout: TIMEOUT });
+  if (status === 200) await page.goto(`${SITE}/books/`, { waitUntil: "networkidle", timeout: TIMEOUT });
+  return status;
 }
 
-/** The second location, its profile and user, and tracking on; each step only when missing (AC-8). */
+/** Signs in as the manager for the Notifications shot, or skips it with the cause (spec 0032 AC-10). */
+async function signInManager(page, managerSkip) {
+  if (managerSkip) throw new SkipShot(managerSkip);
+  const status = await signIn(page, MANAGER_USER);
+  if (status === 401) throw new SkipShot(`could not sign in as ${MANAGER_USER} (it may have another password).`);
+  if (status !== 200) throw new Error(`Could not sign in as ${MANAGER_USER} (HTTP ${status}).`);
+}
+
+/**
+ * The second location, its profile and user, the manager user, and tracking on; each step only when missing (AC-8).
+ * Returns why the Notifications shot can't be taken, or null.
+ */
 async function prepareDemoData(page) {
   if (!(await get(page, "Books Location", BRANCH))) {
     await write(page, "POST", "Books Location", "", { name: BRANCH });
@@ -214,6 +249,8 @@ async function prepareDemoData(page) {
     console.log(`Listed ${SHOTS_USER} on ${BRANCH}.`);
   }
 
+  const managerSkip = await prepareManager(page);
+
   const settings = await get(page, "Books Accounting Settings", "Books Accounting Settings");
   if (!settings.enable_location_tracking) {
     await write(page, "PUT", "Books Accounting Settings", "Books Accounting Settings", {
@@ -221,6 +258,44 @@ async function prepareDemoData(page) {
     });
     console.log("Turned location tracking on.");
   }
+  return managerSkip;
+}
+
+/**
+ * The Books Manager who takes the Notifications shot. A new one gets BOOKS_SHOTS_PASSWORD; an existing one only gets
+ * its missing role or enabled flag, never a new password (spec 0032 AC-8). Returns a skip cause, or null.
+ */
+async function prepareManager(page) {
+  const manager = await get(page, "User", MANAGER_USER);
+  if (!manager) {
+    const { status, body } = await call(page, "POST", "User", "", {
+      email: MANAGER_USER,
+      first_name: "Docs",
+      last_name: "Manager",
+      enabled: 1,
+      send_welcome_email: 0,
+      new_password: PASSWORD,
+      roles: [{ role: MANAGER_ROLE }],
+    });
+    // Frappe answers 417 when the site's password policy refuses the password.
+    if (status === 417) return "the site's password policy refused BOOKS_SHOTS_PASSWORD.";
+    if (status !== 200) {
+      throw new Error(`Could not save User ${MANAGER_USER} (HTTP ${status}): ${serverMessage(body)}`);
+    }
+    console.log(`Made the user ${MANAGER_USER}.`);
+    return null;
+  }
+
+  const roles = manager.roles || [];
+  const hasRole = roles.some((row) => row.role === MANAGER_ROLE);
+  if (!hasRole || !manager.enabled) {
+    await write(page, "PUT", "User", MANAGER_USER, {
+      enabled: 1,
+      ...(hasRole ? {} : { roles: [...roles, { role: MANAGER_ROLE }] }),
+    });
+    console.log(`Gave ${MANAGER_USER} the ${MANAGER_ROLE} role and turned it on.`);
+  }
+  return null;
 }
 
 /** A document, or null when it does not exist. */
