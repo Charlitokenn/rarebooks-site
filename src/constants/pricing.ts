@@ -5,6 +5,9 @@
 export const hostedPlan = {
   name: "RareBooks",
   priceTZS: { yearly: "300,000" },
+  // Spec 0036 AC-6: the same yearly price as a number, for the per day and 3 month values. It must agree
+  // with `priceTZS.yearly` (a test checks the two match).
+  priceTZSYearly: 300000,
   priceUSD: { monthly: "39", yearly: "399", yearlySaving: "69" },
   features: [
     "Double entry accounting",
@@ -80,13 +83,12 @@ export interface ServiceOffer {
   cta: string;
 }
 
-// Tanzania. The digitization package is shown first as the anchor; the
-// quick start fee comes back as 3 extra months on the yearly plan.
+// Tanzania: the one paid setup service, a paid upgrade under the Funga Daftari offer (spec 0036 AC-8).
 export const localServices: ServiceOffer[] = [
   {
     name: "Digitize your notebooks",
     price: "Ask us",
-    priceNote: "Priced by how many records you have, with the yearly plan",
+    priceNote: "Priced by how many records you have",
     blurb:
       "We type your past notebooks into RareBooks, so your books start complete and correct.",
     features: [
@@ -94,42 +96,14 @@ export const localServices: ServiceOffer[] = [
       "Who owes you and who you owe",
       "Stock matched to a stock count",
       "Your first month end report reviewed with you",
-      "Any balance that doesn't match your notebook fixed free for 30 days",
-      "Your quick start fee counts toward it",
     ],
     cta: "Ask about digitization",
   },
-  {
-    name: "Quick start",
-    price: "TZS 75,000",
-    priceNote: "Comes back as 3 free months",
-    blurb:
-      "We set up your shop for you, so you're selling on RareBooks by day 3.",
-    features: [
-      "Your items and prices entered",
-      "Your opening stock entered",
-      "Customers who owe you, with their balances",
-      "Your cashier set up",
-      "A call on day 3 for your first sales, and one on day 14",
-      "Record sales on 15 of your first 21 days and share a WhatsApp status: we add 3 months to your yearly plan",
-    ],
-    cta: "Get a quick start",
-  },
 ];
 
-// Outside Tanzania (spec 0020 AC-8). The free data import is delivered by hand, for anyone who takes the
-// yearly plan during their trial; nothing on the control site tracks it yet.
-export const abroadServices: ServiceOffer[] = [
-  {
-    name: "Free data import",
-    price: "Free",
-    priceNote: "With the yearly plan, taken during your trial",
-    blurb:
-      "We import your data from QuickBooks, Sage, Tally or your spreadsheets, so you start with your history in place.",
-    features: [],
-    cta: "Ask about data import",
-  },
-];
+// Spec 0036 AC-6, AC-7: the Quick Start price in whole shillings. It is items 2 to 4 of Funga Daftari, sold
+// on its own at this price, and free with the yearly plan paid by the last trial day.
+export const quickStartTZS = 75000;
 
 export function getCurrencySymbol(countryCode: string): string {
   return countryCode === "TZ" ? "TZS " : "$";

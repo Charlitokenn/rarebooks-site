@@ -4,9 +4,11 @@
 import { AppConfig } from "../../constants/index.ts";
 import { welcomeLabel, homeCopy, type HomeCopy } from "../../constants/home.ts";
 import { welcomePath } from "../../constants/welcome.ts";
+import { offers, type OfferCopy } from "../../constants/offers.ts";
 import { isTanzania, type ServiceOffer } from "../../constants/pricing.ts";
 import { pricingCopy, type PlanId, type PricingCopy } from "../../constants/pricingPage.ts";
 import { fill, homeValues, type HomeSources } from "./home.ts";
+import { fillOffer } from "./offers.ts";
 
 /** The constants the pricing copy is filled from: the homepage's, plus the renewal numbers (AC-17). */
 export interface PricingSources extends HomeSources {
@@ -14,7 +16,7 @@ export interface PricingSources extends HomeSources {
   renewal: { graceDays: number; removedAfterDays: number };
 }
 
-/** Every `{name}` the pricing copy uses: `homeValues` (spec 0019) plus the two renewal numbers. */
+/** Every `{name}` the pricing copy uses: `homeValues` (specs 0019, 0036) plus the two renewal numbers. */
 export function pricingValues(sources: PricingSources): Record<string, string | number> {
   return {
     ...homeValues(sources),
@@ -64,7 +66,16 @@ export interface PricingView {
     cards: PlanView[];
     unlimited: string;
   };
-  setup: { title: string; lead: string; offers: ServiceOffer[] };
+  /**
+   * The offer section (spec 0036 AC-8, AC-9): the setup title (with its `*word*`) and lead, the visitor's
+   * offer filled, and in Tanzania the Digitize card as a paid upgrade under it.
+   */
+  setup: {
+    title: string;
+    lead: string;
+    offer: OfferCopy;
+    digitize?: { title: string; lead: string; card: ServiceOffer };
+  };
   included: { title: string; lead: string; groups: { title: string; items: string[] }[] };
   faq: { title: string; items: { question: string; answer: string }[]; contact: string };
   /** The closing band, HomeCta with the same version's homepage copy (AC-1). */
@@ -109,8 +120,15 @@ export function pricingView(countryCode: string | undefined, signedIn: boolean):
     },
     setup: {
       title: copy.setup.title,
-      lead: copy.setup.lead,
-      offers: local ? AppConfig.localServices : AppConfig.abroadServices,
+      lead: text(copy.setup.lead),
+      offer: fillOffer(local ? offers.local : offers.abroad, values),
+      ...(copy.setup.digitize && {
+        digitize: {
+          title: copy.setup.digitize.title,
+          lead: copy.setup.digitize.lead,
+          card: AppConfig.localServices[0],
+        },
+      }),
     },
     included: { title: copy.included.title, lead: copy.included.lead, groups: AppConfig.hostedPlan.included },
     faq: {

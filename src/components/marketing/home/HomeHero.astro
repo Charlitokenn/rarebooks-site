@@ -4,7 +4,7 @@
 import { AppConfig } from "../../../constants";
 import { welcomeLabel, type HomeCopy } from "../../../constants/home.ts";
 import { welcomePath } from "../../../constants/welcome.ts";
-import { fill, splitHighlight } from "../../../lib/marketing/home.ts";
+import { fill, homeValues, splitHighlight } from "../../../lib/marketing/home.ts";
 import MkButton from "../MkButton.astro";
 import MkHeading from "../MkHeading.astro";
 import MkHighlight from "../MkHighlight.astro";
@@ -18,14 +18,11 @@ interface Props {
 }
 
 const { copy, local, signedIn } = Astro.props;
-const { trial, hostedPlan } = AppConfig;
-const [before, word, after] = splitHighlight(copy.title);
-const priceLine = fill(copy.priceLine, {
-  freeDays: trial.freeDays,
-  tzsYear: hostedPlan.priceTZS.yearly,
-  usdYear: hostedPlan.priceUSD.yearly,
-  usdMonth: hostedPlan.priceUSD.monthly,
-});
+// Spec 0036 AC-1, AC-6: the title, lead and price line all carry offer numbers, filled from `homeValues`.
+const values = homeValues(AppConfig);
+const [before, word, after] = splitHighlight(fill(copy.title, values));
+const lead = fill(copy.lead, values);
+const priceLine = fill(copy.priceLine, values);
 ---
 
 <MkSection tone="canvas" labelledby="home-hero-title" padding="pt-12 pb-16 md:pt-20 md:pb-28">
@@ -33,7 +30,7 @@ const priceLine = fill(copy.priceLine, {
     <MkHeading level={1} size="display" overline={copy.overline} align="center" id="home-hero-title">
       {before}<MkHighlight>{word}</MkHighlight>{after}
     </MkHeading>
-    <p class="mx-auto mt-6 max-w-2xl text-pretty text-mk-lead text-(--mk-subtle)">{copy.lead}</p>
+    <p class="mx-auto mt-6 max-w-2xl text-pretty text-mk-lead text-(--mk-subtle)">{lead}</p>
     <div class="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
       {
         signedIn ? (

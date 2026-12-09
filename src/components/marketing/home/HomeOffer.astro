@@ -1,0 +1,62 @@
+---
+// The offer band (spec 0036 AC-3 to AC-5): Funga Daftari in Tanzania, The Weekend Switch everywhere else. It
+// takes the pricing teaser's place, keeps `id="pricing"` so /#pricing still lands here, and keeps the teaser's
+// three CTA locations (`pricing`, `pricing_more`, `pricing_setup`) so the PostHog cta_location history carries
+// on. Talk to us is a mailto link that opens the chat (spec 0022 AC-3). The stack itself is MkOffer, the same
+// component /pricing uses.
+import { AppConfig } from "../../../constants";
+import { welcomeLabel } from "../../../constants/home.ts";
+import type { OfferCopy } from "../../../constants/offers.ts";
+import { welcomePath } from "../../../constants/welcome.ts";
+import { homeValues, splitHighlight } from "../../../lib/marketing/home.ts";
+import { fillOffer } from "../../../lib/marketing/offers.ts";
+import MkButton from "../MkButton.astro";
+import MkHeading from "../MkHeading.astro";
+import MkHighlight from "../MkHighlight.astro";
+import MkOffer from "../MkOffer.astro";
+import MkSection from "../MkSection.astro";
+
+interface Props {
+  copy: OfferCopy;
+  signedIn: boolean;
+}
+
+const { copy, signedIn } = Astro.props;
+const offer = fillOffer(copy, homeValues(AppConfig));
+const [before, word, after] = splitHighlight(offer.title);
+---
+
+<MkSection tone="canvas" id="pricing" labelledby="home-offer-title">
+  <MkHeading level={2} align="center" overline={offer.overline} id="home-offer-title">
+    {before}<MkHighlight>{word}</MkHighlight>{after}
+  </MkHeading>
+  <p class="mx-auto mt-4 max-w-2xl text-center text-mk-lead text-(--mk-subtle)">{offer.lead}</p>
+
+  <MkOffer offer={offer} id="home-offer" class="mt-10 md:mt-12" />
+
+  <div class="mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+    {
+      signedIn ? (
+        <MkButton href={welcomePath} size="lg" data-cta-location="pricing">
+          {welcomeLabel}
+        </MkButton>
+      ) : (
+        <MkButton href={AppConfig.urls.signUpUrl} size="lg" data-cta-location="pricing">
+          {offer.primary}
+        </MkButton>
+      )
+    }
+    <MkButton href="/pricing" variant="link" data-cta-location="pricing_more" class="self-center sm:px-2">
+      {offer.more}
+    </MkButton>
+    <MkButton
+      variant="secondary"
+      size="lg"
+      href={`mailto:${AppConfig.emails.supportEmail}`}
+      data-open-chat
+      data-cta-location="pricing_setup"
+    >
+      {offer.talk}
+    </MkButton>
+  </div>
+</MkSection>

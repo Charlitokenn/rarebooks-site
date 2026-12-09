@@ -5,11 +5,23 @@ export const prerender = false;
 
 import LegalLayout from "../layouts/LegalLayout.astro";
 import { AppConfig } from "../constants/index.ts";
+import { termsRefunds } from "../constants/terms.ts";
+import { escapeHtml } from "../lib/marketing/escapeHtml.ts";
+import { fill } from "../lib/marketing/home.ts";
+import { refundValues } from "../lib/marketing/offers.ts";
 
 if (!AppConfig.legal.approved) Astro.response.headers.set("X-Robots-Tag", "noindex");
 
 const { controller } = AppConfig.legal;
 const support = AppConfig.emails.supportEmail;
+
+// Spec 0036 AC-11: the Refunds bullets, filled from AppConfig.offer. The strings are ours (never visitor
+// input); every value is escaped, and the support email becomes a mailto link as elsewhere on this page.
+const refundHtmlValues = Object.fromEntries(
+  Object.entries(refundValues(AppConfig)).map(([name, value]) => [name, escapeHtml(String(value))]),
+);
+refundHtmlValues.supportEmail = `<a href="mailto:${escapeHtml(support)}">${escapeHtml(support)}</a>`;
+const refunds = termsRefunds.map((bullet) => fill(escapeHtml(bullet), refundHtmlValues));
 ---
 
 <LegalLayout
@@ -45,6 +57,11 @@ const support = AppConfig.emails.supportEmail;
       If a paid plan ends and isn't renewed, your site gets a short grace period, then turns read only. If it stays
       unpaid, we warn you by email, send the owner a download of all the site's records, and remove the site.
     </li>
+  </ul>
+
+  <h2>Refunds</h2>
+  <ul>
+    {refunds.map((bullet) => <li set:html={bullet} />)}
   </ul>
 
   <h2>Your data</h2>
