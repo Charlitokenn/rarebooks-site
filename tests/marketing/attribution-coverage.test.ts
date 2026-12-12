@@ -56,7 +56,7 @@ const built = existsSync(CLIENT_DIR);
 const skip = built ? false : "no build in dist/client: run `npm run build` first";
 
 test("only Starlight docs pages are static files, and no landing path is", { skip }, () => {
-  // covers: AC-2 (the docs and blog skip the middleware: tagged links point at marketing pages, spec 0037)
+  // covers: AC-2 (the docs and blog skip the middleware; whether tagged links may point there is an open question in spec 0037)
   const docs = new Set(Object.keys(JSON.parse(readFileSync(SNAPSHOT_FILE, "utf8"))));
   const pages = files(CLIENT_DIR)
     .filter((path) => path.endsWith("index.html"))
