@@ -1,6 +1,7 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/astro/server";
 import { defineMiddleware, sequence } from "astro:middleware";
 
+import { setAttributionCookie } from "./lib/attribution.ts";
 import { LEGACY_REDIRECT_STATUS, WELCOME_ROUTE, legacyTarget } from "./lib/redirects.ts";
 
 // Spec 0023 AC-1: /welcome and everything under it, never /welcomefoo.
@@ -31,7 +32,17 @@ const noTransform = defineMiddleware(async (context, next) => {
   return response;
 });
 
-const site = sequence(clerk, noTransform);
+// Spec 0037 AC-1: the first tagged visit is kept in an HttpOnly, host only cookie for 90 days. First touch wins,
+// and a response that sets it is never cached for anyone else. Innermost, so `noTransform` still adds its
+// directive after this one; a redirect (legacy or sign in) keeps the query string, so the next page sets it.
+// Any error leaves the page as it was.
+const attribution = defineMiddleware(async (context, next) => {
+  const response = await next();
+  setAttributionCookie(context.request, context.url, response, new Date());
+  return response;
+});
+
+const site = sequence(clerk, noTransform, attribution);
 
 // Spec 0022 AC-8: the PostHog proxy (/ingest) skips Clerk and the cache header, so an analytics call never
 // pays for a session check or gets a sign in redirect.

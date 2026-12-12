@@ -57,7 +57,8 @@ Specs are not stored here. They live in the sibling `rarebooks-web` repo (`docs/
 - Email bodies are React Email components in `src/components/templates/`, rendered with `@react-email/render` and sent through Resend from `nonreply@rarebooks.cc`.
 - User docs are `.mdx` files in `src/content/docs/<section>/`; each section folder needs its own `autogenerate` entry in the Starlight `sidebar` in `astro.config.mjs`, or its pages don't show in the sidebar.
 - TypeScript: double quotes, semicolons, 2 space indent.
-- `tests/onboarding/signing_vectors.json` must stay byte for byte identical to the copies in `rarebooks-web` (`frappe_books/tests/`) and `rarebooks_control` (`rarebooks_control/tests/`), and `tests/onboarding/email_key_cases.json` to the one in `rarebooks_control`. Change them together (spec 0014 AC-8, AC-9).
+- `tests/onboarding/signing_vectors.json` must stay byte for byte identical to the copies in `rarebooks-web` (`frappe_books/tests/`) and `rarebooks_control` (`rarebooks_control/tests/`), and `tests/onboarding/email_key_cases.json` to the one in `rarebooks_control`. Change them together (spec 0014 AC-8, AC-9). `tests/onboarding/attribution-cases.json` must stay byte for byte identical to `rarebooks_control/tests/attribution-cases.json` (spec 0037 AC-3).
+- `src/middleware.ts` sets the first touch `rb_attr` cookie on a tagged page `GET` (`src/lib/attribution.ts`, spec 0037). A landing page must stay server rendered; a prerendered page skips the Worker, and `tests/marketing/attribution-coverage.test.ts` fails on one unless its layout carries a fallback.
 
 ## Agent skills
 

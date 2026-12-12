@@ -7,6 +7,7 @@ import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 
 import { AppConfig } from "../../../constants";
+import { type Attribution, readAttribution } from "../../../lib/attribution.ts";
 import { ControlUnreachable, callControl } from "../../../lib/onboarding/control.ts";
 import { failure, json, readJson } from "../../../lib/onboarding/http.ts";
 import { signupOverLimit } from "../../../lib/onboarding/limits.ts";
@@ -87,6 +88,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
       time_zone: timeZone(data.time_zone),
       // The marketing visit's anonymous id, only when the cookie holds a valid one (spec 0027 AC-17).
       ...withPosthogId(request),
+      // The campaign tags of the first tagged visit, only when the cookie holds any (spec 0037 AC-4). Sent
+      // once with no retry: `request_site` ignores what it does not know and drops a bad value.
+      ...withAttribution(request),
     });
   } catch (error) {
     if (!(error instanceof ControlUnreachable)) {
@@ -125,4 +129,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
 function withPosthogId(request: Request): { posthog_distinct_id?: string } {
   const id = posthogDistinctId(request.headers.get("Cookie"), env.PUBLIC_POSTHOG_KEY);
   return id ? { posthog_distinct_id: id } : {};
+}
+
+/** `{ attribution }` from the `rb_attr` cookie, or nothing; never fails the sign up (spec 0037 AC-4). */
+function withAttribution(request: Request): { attribution?: Attribution } {
+  const attribution = readAttribution(request.headers.get("Cookie"));
+  return attribution ? { attribution } : {};
 }
