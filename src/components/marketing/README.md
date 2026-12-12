@@ -114,14 +114,6 @@ A list with a check icon per item. Props: `items` (`string[]`), `class`.
 <MkCheckList items={["Unlimited invoices", "Mobile money accounts"]} />
 ```
 
-### MkOffer
-
-One named offer (spec 0036): the item stack, the setup footnote after item 4, the guarantee box (`mk-pink`) and the optional capacity line. No heading and no buttons; the page section adds those. Props: `offer` (an `OfferCopy` from `src/constants/offers.ts`, already filled with `fillOffer`), `id` (prefix for the guarantee heading's id), `class`. The homepage offer band and the /pricing setup section both use it, so they can't drift apart.
-
-```astro
-<MkOffer offer={fillOffer(offers.local, homeValues(AppConfig))} id="home-offer" />
-```
-
 ### MkFaq
 
 Native `<details>` rows, no JavaScript. Props: `items` (`{ question, answer }[]`; `answer` is trusted HTML we write, never visitor input), `class`. Put an `MkHeading` above it to name the FAQ.

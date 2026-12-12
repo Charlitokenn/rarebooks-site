@@ -1,7 +1,5 @@
-// Every string on the homepage, word for word from spec 0019 *Page copy* (AC-3), with the hero, trial step 2
-// and the "existing records" answer from spec 0036 *Page copy*. The offer band's copy is in offers.ts. Change
-// the words in the spec first, then here, so the copy and the claims checked in spec 0019 AC-14 and
-// spec 0036 AC-12 stay in step. `{name}` placeholders are
+// Every string on the homepage, word for word from spec 0019 *Page copy* (AC-3). Change the words in the
+// spec first, then here, so the copy and the claims checked in AC-14 stay in step. `{name}` placeholders are
 // filled by `fill` in src/lib/marketing/home.ts; `*word*` in a headline is its one MkHighlight word.
 
 export interface HomeFeature {
@@ -30,6 +28,18 @@ export interface HomeCopy {
     lead: string;
     steps: { title: string; text: string }[];
     primary: string;
+  };
+  pricing: {
+    title: string;
+    price: string;
+    period: string;
+    /** Abroad only: the monthly price and the yearly saving. */
+    note?: string;
+    primary: string;
+    /** The link under the card to /pricing (spec 0020 AC-14). */
+    more: string;
+    /** Tanzania only: the quick start line and its button (AC-10). */
+    setup?: { text: string; button: string };
   };
   faq: {
     title: string;
@@ -100,6 +110,13 @@ const trial = (setUp: string, decide: string) => ({
   primary: "Start free trial",
 });
 
+const pricing = {
+  title: "One plan. Everything included.",
+  period: "a year",
+  primary: "Start free trial",
+  more: "See full pricing",
+};
+
 const faq = (payMethod: string, bringRecords: string) => ({
   title: "Questions people ask",
   items: [
@@ -141,22 +158,29 @@ export const homeCopy: { local: HomeCopy; abroad: HomeCopy } = {
   local: {
     hero: {
       ...hero,
-      title: "Funga daftari. Know your *shop* from your phone in {firstCallDay} days.",
-      lead: "We type in your items, your stock and who owes you, so you're selling on RareBooks by day {firstCallDay}. If your shelf doesn't match your screen after {guaranteeDays} days, you get your money back.",
-      priceLine:
-        "Free for {freeDays} days, then TZS {tzsYear} a year, about TZS {tzsPerDay} a day. Setup is free when you pay for the year by day {freeDays}.",
+      title: "Your stock and sales, always *current*",
+      lead: "RareBooks turns your notebooks into live records: what's on the shelf, what's selling and what you're earning, on your phone or computer.",
+      priceLine: "Free for {freeDays} days, then TZS {tzsYear} a year. We can set up your shop for you.",
     },
     trust,
     features: features(
       "See your cash, mobile money and bank balances, and your best selling items, the moment you open RareBooks.",
     ),
     trial: trial(
-      "Do it yourself, or pay for the year by day {freeDays} and we set up your shop free: your items, opening stock and the customers who owe you.",
+      "Do it yourself, or let us set up your shop: your items, opening stock and the customers who owe you.",
       "Pay TZS {tzsYear} for the year by mobile money and keep going. If not, we send you all your records as CSV files.",
     ),
+    pricing: {
+      ...pricing,
+      price: "TZS {tzsYear}",
+      setup: {
+        text: "Want us to set up your shop? Quick start is {quickStart}, and it comes back as 3 free months.",
+        button: "Talk to us",
+      },
+    },
     faq: faq(
       "by mobile money",
-      "Yes. Pay for the year by day {freeDays} and we enter your items, opening stock and the customers who owe you, free (on its own it's {quickStart}). We can also type in your old notebooks; ask us for a price.",
+      "Yes. Our quick start ({quickStart}) enters your items, opening stock and the customers who owe you. We can also type in your old notebooks; ask us for a price.",
     ),
     cta,
     demoDialog,
@@ -164,24 +188,26 @@ export const homeCopy: { local: HomeCopy; abroad: HomeCopy } = {
   abroad: {
     hero: {
       ...hero,
-      // Spec 0036 AC-12: becomes "Switch your shop's books the *easy* way" with "The Easy Switch" (offers.ts)
-      // if a typical import can't be confirmed as done within a weekend.
-      title: "Switch your shop's books in a *weekend*",
-      lead: "Accounting, stock and point of sale in one place, for your whole team at one flat price. Take the yearly plan during your trial and we move your history over for you.",
-      priceLine:
-        "Free for {freeDays} days, then USD {usdYear} a year or USD {usdMonth} a month. Yearly comes with a {guaranteeDays} day money back guarantee.",
+      title: "Clear books, confident *stock*",
+      lead: "RareBooks keeps your accounting, invoicing, point of sale and stock in one place, hosted for you. Know your numbers and stay ready for tax.",
+      priceLine: "Free for {freeDays} days, then USD {usdYear} a year or USD {usdMonth} a month.",
     },
     trust,
     features: features(
       "See your cash and bank balances, and your best selling items, the moment you open RareBooks.",
     ),
     trial: trial(
-      "Do it yourself, or take the yearly plan during your trial and we import your data from QuickBooks, Sage, Tally or your spreadsheets and set up your point of sale.",
+      "Do it yourself, or take the yearly plan during your trial and we import your data from QuickBooks, Sage, Tally or your spreadsheets.",
       "Keep going for USD {usdYear} a year or USD {usdMonth} a month. If not, we send you all your records as CSV files.",
     ),
+    pricing: {
+      ...pricing,
+      price: "USD {usdYear}",
+      note: "or USD {usdMonth} a month. Save USD {usdSaving} with yearly.",
+    },
     faq: faq(
       "by card or PayPal",
-      "Yes. Take the yearly plan during your trial and we import your data from QuickBooks, Sage, Tally or your spreadsheets, free, and set up your point of sale for you.",
+      "Yes. Take the yearly plan during your trial and we import your data from QuickBooks, Sage, Tally or your spreadsheets, free.",
     ),
     cta,
     demoDialog,

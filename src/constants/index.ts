@@ -1,4 +1,4 @@
-import { hostedPlan, localServices, quickStartTZS } from "./pricing.ts";
+import { abroadServices, hostedPlan, localServices } from "./pricing.ts";
 
 
 export const AppConfig = {
@@ -73,7 +73,7 @@ export const AppConfig = {
   // before you approve. Bump `updated` (an ISO date) whenever the wording changes.
   legal: {
     approved: false as boolean,
-    updated: "2026-12-09",
+    updated: "2026-11-25",
     controller: {
       name: "Inuweza Group Ltd",
       address: "Mbweha Street, Kijitonyama, Dar es Salaam, Tanzania",
@@ -87,23 +87,7 @@ export const AppConfig = {
     name: "" as string,
     business: "" as string,
   },
-  // Spec 0036 AC-6: the numbers the two offers promise (Funga Daftari in Tanzania, The Weekend Switch
-  // abroad), the terms' Refunds section reads them too. Each is delivered by hand: check spec 0036 AC-12
-  // before you change one.
-  offer: {
-    guaranteeDays: 60,
-    balanceFixDays: 30,
-    stockFixDays: 7,
-    refundPayoutDays: 14,
-    refundRemovalDays: 14,
-    /** Tanzania only: the free setups we can deliver in a month. */
-    setupsPerMonth: 10,
-    firstCallDay: 3,
-    reportCallDay: 14,
-    /** Record sales on `salesDays` of the first `ofDays` days, and we add `rewardMonths` to the year. */
-    consistency: { salesDays: 15, ofDays: 21, rewardMonths: 3 },
-  },
   hostedPlan,
-  quickStartTZS,
   localServices,
+  abroadServices,
 };

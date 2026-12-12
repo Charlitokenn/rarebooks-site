@@ -8,12 +8,11 @@ import HomeDemoDialog from "@components/marketing/home/HomeDemoDialog.astro";
 import HomeFaq from "@components/marketing/home/HomeFaq.astro";
 import HomeFeatures from "@components/marketing/home/HomeFeatures.astro";
 import HomeHero from "@components/marketing/home/HomeHero.astro";
-import HomeOffer from "@components/marketing/home/HomeOffer.astro";
+import HomePricingTeaser from "@components/marketing/home/HomePricingTeaser.astro";
 import HomeTrial from "@components/marketing/home/HomeTrial.astro";
 import HomeTrust from "@components/marketing/home/HomeTrust.astro";
 import Layout from "src/layouts/Layout.astro";
 import { homeCopy } from "../constants/home.ts";
-import { offers } from "../constants/offers.ts";
 import { isTanzania } from "../constants/pricing.ts";
 import { isSignedIn } from "../lib/marketing/navigation.ts";
 
@@ -38,7 +37,7 @@ const signedIn = isSignedIn(Astro.locals);
     <HomeTrust copy={copy.trust} />
     <HomeFeatures copy={copy.features} local={local} />
     <HomeTrial copy={copy.trial} signedIn={signedIn} />
-    <HomeOffer copy={local ? offers.local : offers.abroad} signedIn={signedIn} />
+    <HomePricingTeaser copy={copy.pricing} signedIn={signedIn} />
     <HomeFaq copy={copy.faq} />
     <HomeCta copy={copy.cta} signedIn={signedIn} />
   </main>

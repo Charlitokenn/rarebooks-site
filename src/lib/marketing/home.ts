@@ -21,49 +21,21 @@ export function splitHighlight(text: string): [string, string, string] {
   return match ? [match[1], match[2], match[3]] : [text, "", ""];
 }
 
-/** Whole shillings with en-US thousands commas: 300000 → "300,000" (spec 0036 AC-6). */
-export function formatTZS(n: number): string {
-  return Math.round(n).toLocaleString("en-US");
-}
-
-/** The yearly price per day, rounded half up to a whole shilling (spec 0036 AC-6): 300000 → 822. */
-export function perDay(yearly: number): number {
-  return Math.round(yearly / 365);
-}
-
-/** What `months` of a yearly price are worth, rounded half up (spec 0036 AC-6): 300000, 3 → 75000. */
-export function monthsValue(yearly: number, months: number): number {
-  return Math.round((yearly * months) / 12);
-}
-
-/** The constants the copy's placeholders are filled from (specs 0019 and 0036, Value sourcing). */
+/** The constants the copy's placeholders are filled from (spec 0019, Value sourcing). */
 export interface HomeSources {
   trial: { freeDays: number; payFromDay: number; readOnlyFromDay: number; removedOnDay: number };
   hostedPlan: {
     priceTZS: { yearly: string };
-    priceTZSYearly: number;
     priceUSD: { monthly: string; yearly: string; yearlySaving: string };
   };
-  quickStartTZS: number;
-  offer: {
-    guaranteeDays: number;
-    balanceFixDays: number;
-    stockFixDays: number;
-    setupsPerMonth: number;
-    firstCallDay: number;
-    reportCallDay: number;
-    consistency: { salesDays: number; ofDays: number; rewardMonths: number };
-  };
+  localServices: { price: string }[];
   emails: { supportEmail: string };
   urls: { docsHomePath: string };
 }
 
-/**
- * Every `{name}` the homepage copy uses (hero, offer band, trial band, FAQ), each from the one constant
- * specs 0019 and 0036 name for it.
- */
+/** Every `{name}` the homepage copy uses, each from the one constant spec 0019 names for it. */
 export function homeValues(sources: HomeSources): Record<string, string | number> {
-  const { trial, hostedPlan, quickStartTZS, offer, emails, urls } = sources;
+  const { trial, hostedPlan, localServices, emails, urls } = sources;
   return {
     freeDays: trial.freeDays,
     payFromDay: trial.payFromDay,
@@ -73,20 +45,8 @@ export function homeValues(sources: HomeSources): Record<string, string | number
     usdYear: hostedPlan.priceUSD.yearly,
     usdMonth: hostedPlan.priceUSD.monthly,
     usdSaving: hostedPlan.priceUSD.yearlySaving,
-    // The Quick Start price with its currency ("TZS 75,000"); the per day and 3 month values are bare
-    // numbers that the copy puts its own "TZS" in front of.
-    quickStart: `TZS ${formatTZS(quickStartTZS)}`,
-    tzsPerDay: formatTZS(perDay(hostedPlan.priceTZSYearly)),
-    threeMonths: formatTZS(monthsValue(hostedPlan.priceTZSYearly, offer.consistency.rewardMonths)),
-    guaranteeDays: offer.guaranteeDays,
-    balanceFixDays: offer.balanceFixDays,
-    stockFixDays: offer.stockFixDays,
-    setupsPerMonth: offer.setupsPerMonth,
-    firstCallDay: offer.firstCallDay,
-    reportCallDay: offer.reportCallDay,
-    salesDays: offer.consistency.salesDays,
-    ofDays: offer.consistency.ofDays,
-    rewardMonths: offer.consistency.rewardMonths,
+    // The quick start offer, which already holds its currency ("TZS 75,000").
+    quickStart: localServices[1].price,
     supportEmail: emails.supportEmail,
     docsHomePath: urls.docsHomePath,
   };

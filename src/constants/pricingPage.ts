@@ -1,7 +1,5 @@
-// Every string inside <main> on /pricing, word for word from spec 0020 *Page copy* (AC-3, AC-17), with the
-// plan extras, the setup section and the guarantee question from spec 0036 *Page copy*. The offer itself is
-// in offers.ts. Change the words in the spec first, then here, so the copy and the claims checked in spec 0020
-// AC-11 and spec 0036 AC-12 stay in step. `{name}`
+// Every string inside <main> on /pricing, word for word from spec 0020 *Page copy* (AC-3, AC-17). Change the
+// words in the spec first, then here, so the copy and the claims checked in AC-11 stay in step. `{name}`
 // placeholders are filled by `fill` with `pricingValues` (src/lib/marketing/pricing.ts); `*word*` in a
 // headline is its one MkHighlight word. The closing band is HomeCta with the homepage's own copy.
 
@@ -29,8 +27,7 @@ export interface PricingCopy {
     /** The line under the cards (AC-6). Each version shows only its own currency. */
     unlimited: string;
   };
-  /** The offer section (spec 0036 AC-8, AC-9). `digitize` is the Tanzania paid upgrade under the offer. */
-  setup: { title: string; lead: string; digitize?: { title: string; lead: string } };
+  setup: { title: string; lead: string };
   included: { title: string; lead: string };
   faq: {
     title: string;
@@ -70,15 +67,13 @@ const stopPayingFaq = {
     "When a paid period ends, you keep full access for {graceDays} more days. Then your site is read only, so you can still view and export everything. If you haven't renewed {removedAfterDays} days after that, we email you a link to download all your records, then remove the site a few days later.",
 };
 
-// Spec 0036 AC-10: the guarantee question comes right after "Can I cancel?".
-const faq = (pay: string, cancel: string, guarantee: string) => ({
+const faq = (pay: string, cancel: string) => ({
   title: "Pricing questions",
   items: [
     trialFaq,
     { question: "How do I pay?", answer: pay },
     perUserFaq,
     { question: "Can I cancel?", answer: cancel },
-    { question: "Is there a money back guarantee?", answer: guarantee },
     stopPayingFaq,
   ],
   contact: "Contact us",
@@ -98,25 +93,19 @@ export const pricingCopy: { local: PricingCopy; abroad: PricingCopy } = {
           price: "TZS {tzsYear}",
           period: "a year",
           note: "Pay by mobile money. Nothing renews on its own.",
-          extra: "Shop setup free when you pay by day {freeDays}, with a {guaranteeDays} day guarantee",
           primary,
         },
       ],
       unlimited,
     },
     setup: {
-      title: "Everything in Funga *Daftari*",
-      lead: "What you get when you pay for the year.",
-      digitize: {
-        title: "Have years of notebooks?",
-        lead: "We can type in your past records too. Priced by how many you have.",
-      },
+      title: "Want us to set it up for you?",
+      lead: "Optional, and paid once. Your plan works the same either way.",
     },
     included,
     faq: faq(
       "By mobile money through ClickPesa, one year at a time, from the Subscription page in RareBooks. We email you a receipt for every payment (not a TRA fiscal receipt).",
       "Yes. Nothing renews on its own: you pay for one year at a time and decide again each year. You can export your records as CSV files at any time, even when your site is read only.",
-      'Yes. Count your stock within {guaranteeDays} days of paying. If your stock on screen doesn\'t match your shelf and we can\'t fix it within {stockFixDays} days, we refund your year in full by mobile money. Email {supportEmail} or message us to ask. The full rules are in our <a href="/terms">terms</a>.',
     ),
   },
   abroad: {
@@ -132,7 +121,7 @@ export const pricingCopy: { local: PricingCopy; abroad: PricingCopy } = {
           price: "USD {usdYear}",
           period: "a year",
           note: "Save USD {usdSaving} on paying monthly. Renews each year until you cancel.",
-          extra: "History import and setup free during your trial, with a {guaranteeDays} day money back guarantee",
+          extra: "Free data import when you take the yearly plan during your trial",
           primary,
         },
         {
@@ -147,14 +136,13 @@ export const pricingCopy: { local: PricingCopy; abroad: PricingCopy } = {
       unlimited,
     },
     setup: {
-      title: "Everything in the yearly *plan*",
-      lead: "What you get when you take the yearly plan during your trial.",
+      title: "Bring your records with you",
+      lead: "Moving from other software? We do the import for you.",
     },
     included,
     faq: faq(
       "By card or PayPal, monthly or yearly, from the Subscription page in RareBooks. Payments go through PayPal, so we never see your card details. We email you a receipt for every payment.",
       "Yes. Your plan renews until you cancel. Cancel your subscription in PayPal at any time, and you keep full access until the end of the period you paid for. You can export your records as CSV files at any time, even when your site is read only.",
-      'Yes, on the yearly plan. If RareBooks isn\'t right for you within {guaranteeDays} days of paying, email {supportEmail} or message us, and we refund you in full through PayPal. Monthly plans can be cancelled at any time instead. The full rules are in our <a href="/terms">terms</a>.',
     ),
   },
 };

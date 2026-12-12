@@ -6,7 +6,6 @@ import { test } from "node:test";
 
 import { AppConfig } from "../../src/constants/index.ts";
 import { homeCopy } from "../../src/constants/home.ts";
-import { offers } from "../../src/constants/offers.ts";
 import { pricingCopy, type PricingCopy } from "../../src/constants/pricingPage.ts";
 import { fill } from "../../src/lib/marketing/home.ts";
 import { jsonLdText } from "../../src/lib/marketing/jsonLd.ts";
@@ -43,41 +42,21 @@ test("the yearly saving is twelve months less the yearly price (AC-17)", () => {
   assert.equal(Number(yearlySaving), Number(monthly) * 12 - Number(yearly));
 });
 
-test("Tanzania gets one TZS plan, Funga Daftari and the Digitize upgrade (AC-3, AC-4, AC-6, AC-8; spec 0036 AC-8)", () => {
+test("Tanzania gets one TZS plan and the two setup offers (AC-3, AC-4, AC-6, AC-8)", () => {
   const view = pricingView("TZ", false);
   assert.equal(view.local, true);
   assert.deepEqual(
     view.plans.cards.map((c) => [c.headingId, c.badge, c.price, c.period, c.featured]),
     [["pricing-plan-tz", "The plan", "TZS 300,000", "a year", false]],
   );
-  assert.equal(view.plans.cards[0].extra, "Shop setup free when you pay by day 21, with a 60 day guarantee");
   assert.equal(view.plans.cards[0].features, AppConfig.hostedPlan.features);
   // Only shillings show to a Tanzania visitor: no dollar price anywhere in the body.
-  assert.doesNotMatch(JSON.stringify(view), /\$|USD|PayPal/);
-  assert.equal(view.setup.title, "Everything in Funga *Daftari*");
-  assert.equal(view.setup.lead, "What you get when you pay for the year.");
-  assert.equal(view.setup.offer.name, "Funga Daftari");
-  assert.equal(view.setup.offer.items.length, 6);
-  assert.ok(view.setup.offer.capacity);
-  // The Quick start card is gone; Digitize stays as a paid upgrade under the offer.
-  assert.deepEqual(view.setup.digitize?.title, "Have years of notebooks?");
-  assert.deepEqual(view.setup.digitize?.lead, "We can type in your past records too. Priced by how many you have.");
-  const card = view.setup.digitize!.card;
-  assert.deepEqual([card.name, card.price, card.priceNote], ["Digitize your notebooks", "Ask us", "Priced by how many records you have"]);
-  assert.deepEqual(card.features, [
-    "Past sales, purchases and expenses",
-    "Who owes you and who you owe",
-    "Stock matched to a stock count",
-    "Your first month end report reviewed with you",
-  ]);
-  assert.doesNotMatch(JSON.stringify(view), /Quick start"/);
-  assert.equal(view.faq.items.length, 6);
-  assert.equal(view.faq.items[4].question, "Is there a money back guarantee?");
-  assert.equal(view.faq.items[3].question, "Can I cancel?");
-  assert.equal(
-    view.faq.items[4].answer,
-    'Yes. Count your stock within 60 days of paying. If your stock on screen doesn\'t match your shelf and we can\'t fix it within 7 days, we refund your year in full by mobile money. Email support@rarebooks.cc or message us to ask. The full rules are in our <a href="/terms">terms</a>.',
+  assert.doesNotMatch(JSON.stringify(view), /\$\d|USD|PayPal/);
+  assert.deepEqual(
+    view.setup.offers.map((o) => o.name),
+    ["Digitize your notebooks", "Quick start"],
   );
+  assert.equal(view.faq.items.length, 5);
   assert.match(view.faq.items[1].answer, /ClickPesa/);
   assert.equal(view.cta, homeCopy.local.cta);
 });
@@ -94,26 +73,14 @@ test("anywhere else, unknown included, gets Yearly then Monthly in USD only (AC-
       ],
     );
     assert.equal(view.plans.cards[0].badge, "Best value");
-    assert.equal(
-      view.plans.cards[0].extra,
-      "History import and setup free during your trial, with a 60 day money back guarantee",
-    );
-    assert.equal(view.plans.cards[1].extra, undefined);
+    assert.equal(view.plans.cards[0].extra, "Free data import when you take the yearly plan during your trial");
     // Only dollars show outside Tanzania: no shilling price anywhere in the body.
     assert.doesNotMatch(JSON.stringify(view), /TZS|mobile money/);
-    // Spec 0036 AC-9: The Weekend Switch replaces the Free data import card, with no Digitize card.
-    assert.equal(view.setup.title, "Everything in the yearly *plan*");
-    assert.equal(view.setup.lead, "What you get when you take the yearly plan during your trial.");
-    assert.equal(view.setup.offer.items.length, 4);
-    assert.equal(view.setup.offer.capacity, undefined);
-    assert.equal(view.setup.digitize, undefined);
-    assert.doesNotMatch(JSON.stringify(view), /Free data import/);
-    assert.equal(view.faq.items.length, 6);
-    assert.equal(view.faq.items[4].question, "Is there a money back guarantee?");
-    assert.equal(
-      view.faq.items[4].answer,
-      'Yes, on the yearly plan. If RareBooks isn\'t right for you within 60 days of paying, email support@rarebooks.cc or message us, and we refund you in full through PayPal. Monthly plans can be cancelled at any time instead. The full rules are in our <a href="/terms">terms</a>.',
+    assert.deepEqual(
+      view.setup.offers.map((o) => [o.name, o.price, o.features.length]),
+      [["Free data import", "Free", 0]],
     );
+    assert.equal(view.faq.items.length, 5);
     assert.match(view.faq.items[1].answer, /PayPal/);
     assert.equal(view.cta, homeCopy.abroad.cta);
   }
@@ -135,9 +102,8 @@ test("plan buttons start sign up, or go to /welcome when signed in (AC-7, spec 0
     assert.equal(button.href, "/welcome");
     assert.equal(button.ctaLocation, "pricing_page");
   }
-  // The offer section doesn't change for a signed in visitor.
+  // The setup offers don't change for a signed in visitor.
   assert.deepEqual(pricingView("TZ", true).setup, pricingView("TZ", false).setup);
-  assert.deepEqual(pricingView("KE", true).setup, pricingView("KE", false).setup);
 });
 
 test("the included list keeps its seven groups, and the card list stays at eight (AC-9)", () => {
@@ -192,31 +158,10 @@ test("the page sends the private cache header and renders the five bands in orde
   assert.doesNotMatch(page, /ContactUsModal/);
 });
 
-test("the homepage offer band keeps id pricing and links to /pricing (AC-14, spec 0036 AC-3)", () => {
-  const band = read("src/components/marketing/home/HomeOffer.astro");
-  assert.match(band, /id="pricing"/);
-  assert.match(band, /href="\/pricing" variant="link" data-cta-location="pricing_more"/);
-  assert.equal(offers.local.more, "See full pricing");
-  assert.equal(offers.abroad.more, "See full pricing");
-});
-
-test("the setup section renders the shared offer and adds no trial button (spec 0036 AC-8, AC-9, AC-13)", () => {
-  const setup = read("src/components/marketing/pricing/PricingSetup.astro");
-  assert.match(setup, /id="setup"/);
-  assert.match(setup, /tone="tint"/);
-  assert.match(setup, /<MkOffer offer=\{setup\.offer\}/);
-  assert.doesNotMatch(setup, /signUpUrl|<script/);
-});
-
-test("the meta description and the page head don't change (spec 0036 AC-14)", () => {
-  const description = fill(pricingCopy.abroad.description, values);
-  assert.equal(
-    description,
-    "One plan with every feature: TZS 300,000 a year in Tanzania, or USD 39 a month or USD 399 a year elsewhere. Start with a 21 day free trial, no card needed.",
-  );
-  assert.equal(pricingCopy.local.description, pricingCopy.abroad.description);
-  const home = read("src/pages/index.astro");
-  assert.match(home, /title="RareBooks: accounting, stock and point of sale for small businesses"/);
-  assert.match(home, /canonicalPath="\/"/);
-  assert.match(home, /ogImage="\/og\/home\.jpg"/);
+test("the homepage teaser keeps id pricing and links to /pricing (AC-14)", () => {
+  const teaser = read("src/components/marketing/home/HomePricingTeaser.astro");
+  assert.match(teaser, /id="pricing"/);
+  assert.match(teaser, /href="\/pricing" variant="link" data-cta-location="pricing_more"/);
+  assert.equal(homeCopy.local.pricing.more, "See full pricing");
+  assert.equal(homeCopy.abroad.pricing.more, "See full pricing");
 });

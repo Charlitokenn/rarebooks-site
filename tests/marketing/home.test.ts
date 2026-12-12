@@ -31,15 +31,13 @@ test("splitHighlight finds the one highlighted word", () => {
 
 // Spec 0019 AC-3, AC-4, AC-7, AC-9, AC-10: the copy filled from the real constants, in both versions.
 import { homeCopy, type HomeCopy } from "../../src/constants/home.ts";
-import { AppConfig } from "../../src/constants/index.ts";
-import { hostedPlan, quickStartTZS } from "../../src/constants/pricing.ts";
+import { hostedPlan, localServices } from "../../src/constants/pricing.ts";
 import { hasQuote, homeValues, shotName } from "../../src/lib/marketing/home.ts";
 
 const values = homeValues({
   trial: { freeDays: 21, payFromDay: 22, readOnlyFromDay: 26, removedOnDay: 30 },
   hostedPlan,
-  quickStartTZS,
-  offer: AppConfig.offer,
+  localServices,
   emails: { supportEmail: "support@rarebooks.cc" },
   urls: { docsHomePath: "/getting-started/getting-started-with-rarebooks/" },
 });
@@ -69,58 +67,15 @@ test("no 30 day trial wording, and the FAQ gives the four trial days", () => {
   }
 });
 
-// Spec 0036 AC-1, AC-2: the two heroes, word for word with the values filled in.
-test("Tanzania gets the Funga Daftari hero, abroad the switch hero (spec 0036 AC-1, AC-2)", () => {
-  const local = homeCopy.local.hero;
-  assert.equal(fill(local.title, values), "Funga daftari. Know your *shop* from your phone in 3 days.");
+test("Tanzania gets TZS and the quick start line, abroad gets USD and the saving", () => {
+  assert.equal(fill(homeCopy.local.pricing.price, values), "TZS 300,000");
   assert.equal(
-    fill(local.lead, values),
-    "We type in your items, your stock and who owes you, so you're selling on RareBooks by day 3. If your shelf doesn't match your screen after 60 days, you get your money back.",
+    fill(homeCopy.local.pricing.setup!.text, values),
+    "Want us to set up your shop? Quick start is TZS 75,000, and it comes back as 3 free months.",
   );
-  assert.equal(
-    fill(local.priceLine, values),
-    "Free for 21 days, then TZS 300,000 a year, about TZS 822 a day. Setup is free when you pay for the year by day 21.",
-  );
-  const abroad = homeCopy.abroad.hero;
-  assert.equal(fill(abroad.title, values), "Switch your shop's books in a *weekend*");
-  assert.equal(
-    fill(abroad.lead, values),
-    "Accounting, stock and point of sale in one place, for your whole team at one flat price. Take the yearly plan during your trial and we move your history over for you.",
-  );
-  assert.equal(
-    fill(abroad.priceLine, values),
-    "Free for 21 days, then USD 399 a year or USD 39 a month. Yearly comes with a 60 day money back guarantee.",
-  );
-  // Spec 0019 parts the hero keeps.
-  for (const hero of [local, abroad]) {
-    assert.equal(hero.overline, "For shops and small businesses");
-    assert.equal(hero.primary, "Start free trial");
-    assert.equal(hero.demo, "Watch the demo");
-  }
-});
-
-test("trial step 2 and the existing records answer offer setup only with the year (spec 0036 AC-10)", () => {
-  assert.equal(
-    fill(homeCopy.local.trial.steps[1].text, values),
-    "Do it yourself, or pay for the year by day 21 and we set up your shop free: your items, opening stock and the customers who owe you.",
-  );
-  assert.equal(
-    fill(homeCopy.abroad.trial.steps[1].text, values),
-    "Do it yourself, or take the yearly plan during your trial and we import your data from QuickBooks, Sage, Tally or your spreadsheets and set up your point of sale.",
-  );
-  assert.equal(
-    fill(homeCopy.local.faq.items[2].answer, values),
-    "Yes. Pay for the year by day 21 and we enter your items, opening stock and the customers who owe you, free (on its own it's TZS 75,000). We can also type in your old notebooks; ask us for a price.",
-  );
-  assert.equal(
-    fill(homeCopy.abroad.faq.items[2].answer, values),
-    "Yes. Take the yearly plan during your trial and we import your data from QuickBooks, Sage, Tally or your spreadsheets, free, and set up your point of sale for you.",
-  );
-  for (const copy of [homeCopy.local, homeCopy.abroad]) {
-    assert.equal(copy.trial.steps[1].title, "Get set up");
-    assert.equal(copy.faq.items[2].question, "Can I bring my existing records?");
-    assert.equal(copy.faq.items.length, 5);
-  }
+  assert.equal(fill(homeCopy.abroad.pricing.price, values), "USD 399");
+  assert.equal(fill(homeCopy.abroad.pricing.note!, values), "or USD 39 a month. Save USD 69 with yearly.");
+  assert.equal(homeCopy.abroad.pricing.setup, undefined);
 });
 
 test("the features keep their order and pick the screenshot set by country", () => {

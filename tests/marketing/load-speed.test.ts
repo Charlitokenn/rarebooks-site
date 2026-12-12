@@ -92,7 +92,7 @@ test("the contact form, its route and its email template are gone (AC-4)", () =>
 
 test("every Contact us control is a mailto link that opens the chat (AC-3)", () => {
   const controls = [
-    ["src/components/marketing/home/HomeOffer.astro", "pricing_setup"],
+    ["src/components/marketing/home/HomePricingTeaser.astro", "pricing_setup"],
     ["src/components/marketing/home/HomeFaq.astro", "faq"],
     ["src/components/marketing/pricing/PricingSetup.astro", "pricing_page_setup"],
     ["src/components/marketing/pricing/PricingFaq.astro", "pricing_faq"],
