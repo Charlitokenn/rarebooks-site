@@ -2,14 +2,14 @@
 
 The shared look of the redesigned marketing pages (spec 0017 in `rarebooks-web/docs/specs/`) and the docs (spec 0024). You get one set of `mk` tokens in `src/styles/mk-tokens.css`, the Fraunces faces in `src/styles/mk-fonts.css`, and the Astro components in this folder. You can see every token and component live at `/design-system` (not indexed, and no page links to it).
 
-`Layout.astro` loads `marketing.css`, which imports `global.css` first, then `mk-tokens.css` and `mk-fonts.css`, and adds the marketing rules on top. `WelcomeLayout.astro` loads `global.css` directly, so nothing here changes `/welcome`.
+`Layout.astro` loads `marketing.css`, which imports `global.css` first, then `mk-tokens.css` and `mk-fonts.css`, and adds the marketing rules on top. `WelcomeLayout.astro` loads `welcome.css`, which imports `global.css`, `mk-tokens.css` and `mk-fonts.css` and points the shadcn variables at `mk` tokens on `.mk-welcome`, so `/welcome` and its ReUI parts share the marketing look.
 
 The Starlight docs load `src/styles/docs.css`, the only entry in Starlight's `customCss`. It imports the same `mk-tokens.css` and `mk-fonts.css` and maps Starlight's `--sl-*` variables to the `mk` tokens, in light and dark. The docs header, phone menu footer, footer and head are Starlight overrides in `src/components/docs/` that reuse `MkLogo` and `MkButton`.
 
 ## Rules (Key invariants)
 
 - `mk-tokens.css` is the only place an `mk` color value is written, and `mk-fonts.css` the only place a Fraunces face is declared. `marketing.css` and `docs.css` only reference tokens (`var(--color-mk-*)`).
-- Don't edit `global.css`, `fonts.css` or `WelcomeLayout.astro`. Anything new for marketing goes in `marketing.css`; anything new for the docs goes in `docs.css` or `src/components/docs/`.
+- Don't edit `global.css` or `fonts.css`. Anything new for marketing goes in `marketing.css`; anything new for the docs goes in `docs.css` or `src/components/docs/`.
 - `marketing.css` adds one page wide rule, `scroll-padding-top: 5rem` on `html`. Every other rule is scoped to `.mk-band` or `[data-tone]`, so a page keeps its current look until you rebuild it with `MkSection`.
 - New marketing code uses only `mk` tokens. The old names (`brand`, `ink`, `muted`, `display`, `pill`, `soft`, `card`) stay only where current pages use them, and each restyle removes them from the pages it rewrites.
 - Every color token is a 6 digit hex value, and any text and background pair you use on a page is in the allowed pairs below. `npm test` (`tests/marketing/contrast.test.ts`) holds them.

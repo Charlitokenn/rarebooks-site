@@ -1,8 +1,27 @@
 import * as React from "react";
-import { buttonVariants } from "@components/components/ui/button";
+import { Frame, FramePanel } from "@components/reui/frame";
+import { IconTile } from "@components/reui/icon-tile";
+import {
+  Stepper,
+  StepperContent,
+  StepperDescription,
+  StepperIndicator,
+  StepperItem,
+  StepperPanel,
+  StepperTitle,
+} from "@components/reui/stepper";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Alert02Icon,
+  Globe02Icon,
+  Link01Icon,
+  MailReceive01Icon,
+  Tick02Icon,
+  UserAdd01Icon,
+} from "@hugeicons/core-free-icons";
 import { AppConfig } from "../../constants";
-import { welcomeDocs, welcomeOpenPath } from "../../constants/welcome.ts";
-import { checklist, type StepState } from "../../lib/onboarding/checklist.ts";
+import { welcomeDocs, welcomeOpenPath, welcomeSteps } from "../../constants/welcome.ts";
+import { checklist, currentStep, type StepState } from "../../lib/onboarding/checklist.ts";
 import { StartForm } from "./StartForm";
 
 // The /welcome cards (spec 0023 AC-3 to AC-7): waiting, failed, Ready and loading. The server renders the
@@ -33,7 +52,10 @@ const SLOW_MS = 15_000;
 const FAST_FOR_MS = 5 * 60 * 1000;
 const WAITING: Status[] = ["Queued", "Claiming", "Preparing"];
 
-const card = "mx-auto w-full max-w-lg space-y-5 rounded-xl border bg-card p-6";
+const card =
+  "mx-auto flex w-full max-w-lg flex-col gap-6 rounded-mk-card border border-mk-border bg-mk-surface p-6 text-mk-ink shadow-mk-card sm:p-8";
+const primaryButton =
+  "inline-flex min-h-11 w-full items-center justify-center rounded-mk-pill bg-mk-brand px-6 font-mk-sans text-mk-body font-bold text-mk-on-dark no-underline hover:bg-mk-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mk-focus motion-safe:transition-colors motion-safe:duration-150 motion-safe:ease-mk";
 
 function bareAddress(address: string): string {
   return address.replace(/^https:\/\//, "");
@@ -104,7 +126,7 @@ export function SiteStatus({ turnstileSiteKey, firstName, initial, retry = false
   }
   if (!site) {
     return (
-      <div className={`${card} text-sm text-muted-foreground`} aria-live="polite">
+      <div className={`${card} text-sm text-mk-subtle`} aria-live="polite">
         {unreachable ? "We couldn't read your site's status just now. We'll keep trying." : "Loading your site…"}
       </div>
     );
@@ -119,17 +141,17 @@ export function SiteStatus({ turnstileSiteKey, firstName, initial, retry = false
 }
 
 function Greeting({ firstName }: { firstName: string }) {
-  return <h1 className="text-2xl font-semibold">{firstName ? `Welcome, ${firstName}` : "Welcome"}</h1>;
+  return <h1 className="font-mk-serif text-mk-h2 text-mk-ink">{firstName ? `Welcome, ${firstName}` : "Welcome"}</h1>;
 }
 
 function WaitingCard({ firstName, site, unreachable }: { firstName: string; site: SiteState; unreachable: boolean }) {
   return (
     <section className={card}>
-      <div className="space-y-1">
+      <div className="flex flex-col gap-2">
         <Greeting firstName={firstName} />
         {site.address && (
-          <p className="text-sm text-muted-foreground">
-            Your site will be at <span className="font-medium text-foreground">{bareAddress(site.address)}</span>
+          <p className="text-mk-body text-mk-subtle">
+            Your site will be at <span className="font-semibold text-mk-ink">{bareAddress(site.address)}</span>
           </p>
         )}
       </div>
@@ -138,22 +160,22 @@ function WaitingCard({ firstName, site, unreachable }: { firstName: string; site
         <Checklist status={site.status} step={site.step} />
       </div>
 
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-mk-subtle">
         This usually takes a few minutes. Keep this page open and we'll take you to your site as soon as it's
         ready, or close it and we'll email you.
       </p>
       {unreachable && (
-        <p className="text-sm text-muted-foreground" role="status">
+        <p className="text-sm text-mk-subtle" role="status">
           We couldn't read your site's status just now. We'll keep trying.
         </p>
       )}
 
-      <div className="space-y-2 border-t pt-4">
-        <h2 className="text-sm font-medium">While you wait</h2>
+      <div className="flex flex-col gap-2 border-t border-mk-border pt-5">
+        <h2 className="text-sm font-bold text-mk-ink">While you wait</h2>
         <ul className="space-y-1.5 text-sm">
           {welcomeDocs.map((doc) => (
             <li key={doc.href}>
-              <a className="underline underline-offset-4 hover:text-primary" href={doc.href} target="_blank" rel="noopener">
+              <a className="font-semibold text-mk-brand underline-offset-4 hover:underline" href={doc.href} target="_blank" rel="noopener">
                 {doc.title}
               </a>
             </li>
@@ -168,11 +190,11 @@ function FailedCard({ step }: { step: string | null }) {
   // AC-7: the step it stopped at, from the server's `step`. Never `failed_reason`, never the address.
   return (
     <section className={card}>
-      <h1 className="text-2xl font-semibold">Something went wrong</h1>
+      <h1 className="font-mk-serif text-mk-h2 text-mk-ink">Something went wrong</h1>
       <Checklist status="Failed" step={step} />
       <p className="text-sm">
         We hit a problem setting up your site. We're on it and will email you. Questions? Write to{" "}
-        <a className="underline" href={`mailto:${AppConfig.emails.supportEmail}`}>
+        <a className="font-semibold text-mk-brand underline underline-offset-4" href={`mailto:${AppConfig.emails.supportEmail}`}>
           {AppConfig.emails.supportEmail}
         </a>
         .
@@ -184,11 +206,11 @@ function FailedCard({ step }: { step: string | null }) {
 function ReadyCard({ firstName, address, retry }: { firstName: string; address: string | null; retry: boolean }) {
   return (
     <section className={card}>
-      <div className="space-y-1">
+      <div className="flex flex-col gap-2">
         <Greeting firstName={firstName} />
         {address && (
-          <p className="text-sm">
-            Your site is ready at <span className="font-medium">{bareAddress(address)}</span>
+          <p className="text-mk-body text-mk-subtle">
+            Your site is ready at <span className="font-semibold text-mk-ink">{bareAddress(address)}</span>
           </p>
         )}
       </div>
@@ -197,38 +219,121 @@ function ReadyCard({ firstName, address, retry }: { firstName: string; address: 
           We couldn't open your site just now. Try again in a moment.
         </p>
       )}
-      <a href={welcomeOpenPath} className={buttonVariants({ className: "h-9 w-full px-4 text-sm" })}>
+      <a href={welcomeOpenPath} className={primaryButton}>
         Open your site
       </a>
     </section>
   );
 }
 
-const dotClass: Record<StepState, string> = {
-  Done: "bg-green-600 dark:bg-green-500",
-  "In progress": "bg-primary motion-safe:animate-pulse",
-  Waiting: "border border-muted-foreground/50 bg-transparent",
-  Failed: "bg-destructive",
+// The checklist is ReUI's c-stepper-24 (Frame rows with an IconTile, a title, a subtitle and a status marker),
+// made read only: it shows where the build is, so the rows are list items, not tabs, and nothing is clickable.
+// AC-5: each step's state is visible text (the subtitle), not colour alone, and the current row has
+// aria-current="step". Colours are mk tokens.
+
+const stepIcons = [MailReceive01Icon, Globe02Icon, UserAdd01Icon, Link01Icon];
+
+const stepDetails: Record<(typeof welcomeSteps)[number], string> = {
+  "Request received": "We have your company name and address.",
+  "Getting your site": "We're taking a fresh site for you.",
+  "Making your account": "We're creating your owner account on your site.",
+  "Setting up your address": "We're pointing your address at your site.",
 };
 
-const stateClass: Record<StepState, string> = {
-  Done: "text-green-700 dark:text-green-400",
-  "In progress": "text-foreground font-medium",
-  Waiting: "text-muted-foreground",
-  Failed: "text-destructive font-medium",
+const stateText: Record<StepState, string> = {
+  Done: "text-mk-brand",
+  "In progress": "text-mk-ink font-semibold",
+  Waiting: "text-mk-subtle",
+  Failed: "text-destructive font-semibold",
 };
+
+const doneMark = (
+  <span className="flex size-4 items-center justify-center rounded-full border border-mk-brand bg-mk-tint text-mk-brand">
+    <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="size-3" aria-hidden="true" />
+  </span>
+);
+
+const failedMark = (
+  <span className="flex size-4 items-center justify-center text-destructive">
+    <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} className="size-4" aria-hidden="true" />
+  </span>
+);
+
+// A ring cut into dashes; the waiting rows show it still, the current row adds a spinning arc that holds
+// still under reduced motion.
+function Ring({ spin = false }: { spin?: boolean }) {
+  return (
+    <span className="relative block size-3.5">
+      <span className="absolute -inset-[0.8px] rounded-full border-[1.6px] border-mk-subtle/50 mask-[repeating-conic-gradient(from_36deg,#000_0_calc(270deg/11),transparent_0_calc(360deg/11))]" />
+      {spin && (
+        <span className="absolute -inset-[0.8px] rounded-full border-[1.6px] border-mk-brand mask-[conic-gradient(from_-28deg,#000_139deg,transparent_0)] motion-safe:animate-spin" />
+      )}
+    </span>
+  );
+}
+
+const indicators = { completed: doneMark, inactive: <Ring />, loading: <Ring spin />, active: failedMark };
 
 function Checklist({ status, step }: { status: Status; step: string | null }) {
-  // AC-5: each step's state is visible text, not colour alone, and the current step has aria-current.
+  const steps = checklist(status, step);
+  const failed = status === "Failed";
+  // The stepper counts from 1; checklist() and currentStep() count from 0.
+  const active = currentStep(status, step) + 1;
+
   return (
-    <ol className="space-y-3">
-      {checklist(status, step).map((item) => (
-        <li key={item.title} className="flex items-center gap-3 text-sm" aria-current={item.current ? "step" : undefined}>
-          <span className={`size-2.5 shrink-0 rounded-full ${dotClass[item.state]}`} aria-hidden="true" />
-          <span className={item.state === "Waiting" ? "text-muted-foreground" : "text-foreground"}>{item.title}</span>
-          <span className={`ml-auto shrink-0 text-xs ${stateClass[item.state]}`}>{item.state}</span>
-        </li>
-      ))}
-    </ol>
+    <Stepper value={active} orientation="vertical" indicators={indicators} role={undefined}>
+      <div className="flex flex-col gap-4">
+        <Frame variant="ghost" spacing="xs" stacked role="list" aria-label="Setting up your site">
+          {steps.map((item, index) => (
+            <FramePanel
+              key={item.title}
+              role="listitem"
+              aria-current={item.current ? "step" : undefined}
+              className={item.current ? "bg-mk-tint" : undefined}
+            >
+              <StepperItem step={index + 1} loading={!failed}>
+                <div className="flex w-full items-center gap-3 text-start">
+                  <IconTile
+                    variant="frame"
+                    size="sm"
+                    className={[
+                      "border-transparent bg-mk-canvas text-mk-subtle after:border-mk-border after:bg-mk-surface after:shadow-sm [--icon-tile-icon-size:--spacing(3.5)] [--icon-tile-size:--spacing(8.5)]",
+                      item.state === "Done" && "bg-mk-tint text-mk-on-dark after:border-mk-brand after:bg-mk-brand",
+                      item.state === "In progress" && "bg-mk-tint text-mk-brand",
+                      item.state === "Failed" && "text-destructive",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                    aria-hidden="true"
+                  >
+                    <HugeiconsIcon icon={stepIcons[index]} strokeWidth={2} />
+                  </IconTile>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <StepperTitle className={item.state === "Waiting" ? "text-mk-subtle" : "text-mk-ink"}>
+                      {item.title}
+                    </StepperTitle>
+                    <StepperDescription className={`text-xs ${stateText[item.state]}`}>{item.state}</StepperDescription>
+                  </div>
+                  <StepperIndicator className="size-3.5 overflow-visible bg-transparent data-[state=active]:bg-transparent data-[state=completed]:size-4 data-[state=completed]:bg-transparent" />
+                </div>
+              </StepperItem>
+            </FramePanel>
+          ))}
+        </Frame>
+
+        {!failed && (
+          <StepperPanel className="flex flex-col gap-1 px-2 text-start">
+            {steps.map((item, index) => (
+              <StepperContent key={item.title} value={index + 1}>
+                <p className="text-xs text-mk-subtle">
+                  Step {index + 1} of {steps.length}
+                </p>
+                <p className="text-sm text-mk-ink">{stepDetails[item.title]}</p>
+              </StepperContent>
+            ))}
+          </StepperPanel>
+        )}
+      </div>
+    </Stepper>
   );
 }

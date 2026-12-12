@@ -117,3 +117,10 @@ test("the three getting started links are root docs paths (AC-5)", () => {
     ],
   );
 });
+
+test("the start form names the trial from AppConfig, never a typed day count", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../../src/components/onboarding/StartForm.tsx", import.meta.url), "utf8");
+  assert.match(source, /\{AppConfig\.trial\.freeDays\} day trial/);
+  assert.doesNotMatch(source, /\d+ day trial/);
+});

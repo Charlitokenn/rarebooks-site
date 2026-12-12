@@ -10,7 +10,6 @@
 //   control unreachable in 5 s     → the loading card, and the browser poll takes over
 // The middleware already sent a signed out visitor to sign in (AC-1).
 import { env } from "cloudflare:workers";
-import { buttonVariants } from "@components/components/ui/button";
 import WelcomeLayout from "../../layouts/WelcomeLayout.astro";
 import { SiteStatus } from "../../components/onboarding/SiteStatus";
 import { StartForm } from "../../components/onboarding/StartForm";
@@ -56,9 +55,12 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     owner ? (
       <StartForm client:load turnstileSiteKey={turnstileSiteKey} />
     ) : (
-      <div class="mx-auto w-full max-w-lg space-y-4 rounded-xl border bg-card p-6 text-sm">
+      <div class="mx-auto flex w-full max-w-lg flex-col items-start gap-5 rounded-mk-card border border-mk-border bg-mk-surface p-6 text-mk-body text-mk-ink shadow-mk-card sm:p-8">
         <p>Verify your email address first. Open the email we sent you, then come back to this page.</p>
-        <a href={welcomePath} class={buttonVariants({ variant: "outline", className: "h-9 px-4 text-sm" })}>
+        <a
+          href={welcomePath}
+          class="inline-flex min-h-11 items-center justify-center rounded-mk-pill border-2 border-mk-brand px-6 font-bold text-mk-brand no-underline hover:bg-mk-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mk-focus motion-safe:transition-colors motion-safe:duration-150 motion-safe:ease-mk"
+        >
           Refresh
         </a>
       </div>

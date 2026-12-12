@@ -1,0 +1,39 @@
+/*
+  The /welcome look. Only WelcomeLayout.astro loads this file. Like marketing.css, it imports global.css
+  first, unchanged, then the mk tokens and Fraunces faces, so the sign up page matches the marketing site.
+
+  The shadcn and ReUI parts on the page (Field, InputGroup, ButtonGroup, Stepper, Frame) read the shadcn
+  variables, so `.mk-welcome` points those at mk tokens instead of restyling each part. Every value here is a
+  var(--color-mk-*) reference: mk-tokens.css stays the only place an mk color is written.
+
+  Light only, like the marketing pages: no `.dark` rules.
+*/
+@import "./global.css";
+@import "./mk-tokens.css";
+@import "./mk-fonts.css";
+
+@layer base {
+  .mk-welcome {
+    --background: var(--color-mk-canvas);
+    --foreground: var(--color-mk-ink);
+    --card: var(--color-mk-surface);
+    --card-foreground: var(--color-mk-ink);
+    --popover: var(--color-mk-surface);
+    --popover-foreground: var(--color-mk-ink);
+    --primary: var(--color-mk-brand);
+    --primary-foreground: var(--color-mk-on-dark);
+    --accent: var(--color-mk-tint);
+    --accent-foreground: var(--color-mk-ink);
+    --muted: var(--color-mk-tint);
+    --muted-foreground: var(--color-mk-subtle);
+    --ring: var(--color-mk-focus);
+    --border: var(--color-mk-border);
+    /* global.css keeps the old marketing `muted` text color (#6b6776) as --color-muted, so shadcn's bg-muted
+       (ButtonGroupText, Frame) would paint dark grey here. On this page it is the mk tint. */
+    --color-muted: var(--color-mk-tint);
+
+    background-color: var(--color-mk-canvas);
+    color: var(--color-mk-ink);
+    font-family: var(--font-mk-sans);
+  }
+}

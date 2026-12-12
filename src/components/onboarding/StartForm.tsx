@@ -1,12 +1,18 @@
 import * as React from "react";
-import { Button } from "@components/components/ui/button";
+import { ButtonGroup, ButtonGroupText } from "@components/components/ui/button-group";
+import { Field, FieldDescription } from "@components/components/ui/field";
 import { Input } from "@components/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@components/components/ui/input-group";
 import { Label } from "@components/components/ui/label";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { AlertCircleIcon, CheckmarkCircle02Icon, Loading03Icon } from "@hugeicons/core-free-icons";
 import { AppConfig } from "../../constants";
 import { welcomePath } from "../../constants/welcome.ts";
 
-// The start form (spec 0014 AC-1 to AC-3): a subdomain with its live check, a company name, and Turnstile.
-// The owner's email and name come from Clerk on the server, never from this form.
+// The start form (spec 0014 AC-1 to AC-3): a company name, a subdomain with its live check, and Turnstile.
+// The owner's email and name come from Clerk on the server, never from this form. The company name is a ReUI
+// Field (c-label-10) and the address a ReUI input group between its https:// and domain cells
+// (c-input-group-27). Colors come from the mk tokens through welcome.css.
 
 declare global {
   interface Window {
@@ -145,48 +151,31 @@ export function StartForm({ turnstileSiteKey }: { turnstileSiteKey: string }) {
   const canSubmit =
     !submitting && Boolean(subdomain.trim()) && trimmedCompany.length > 0 && trimmedCompany.length <= 140 && Boolean(token);
 
+  const refused = check.state === "refused" || error?.field === "subdomain";
+
   return (
-    <form onSubmit={submit} className="mx-auto w-full max-w-lg space-y-6 rounded-xl border bg-card p-6" noValidate>
-      <div>
-        <h2 className="text-xl font-semibold">Create your RareBooks site</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Pick your address and company name. Your 30 day trial starts when your site is ready.
+    <form
+      onSubmit={submit}
+      className="mx-auto flex w-full max-w-lg flex-col gap-7 rounded-mk-card border border-mk-border bg-mk-surface p-6 shadow-mk-card sm:p-8"
+      noValidate
+    >
+      <div className="flex flex-col gap-2">
+        <h1 className="font-mk-serif text-mk-h2 text-mk-ink">Create your RareBooks site</h1>
+        <p className="text-mk-body text-mk-subtle">
+          Name your company and pick your address. Your {AppConfig.trial.freeDays} day trial starts when your site
+          is ready.
         </p>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="subdomain">Your address</Label>
-        <div className="flex items-center gap-2">
-          <Input
-            id="subdomain"
-            name="subdomain"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={40}
-            value={subdomain}
-            onChange={(event) => setSubdomain(event.target.value)}
-            aria-invalid={check.state === "refused" || error?.field === "subdomain"}
-            aria-describedby="subdomain-status"
-            className="h-9 text-sm"
-          />
-          <span className="shrink-0 text-sm text-muted-foreground">.{AppConfig.onboarding.siteDomain}</span>
+      <Field>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="company_name" className="text-sm font-semibold text-mk-ink">
+            Company name
+          </Label>
+          <FieldDescription id="company_name-help" className="text-sm text-mk-subtle">
+            The name on your invoices and receipts.
+          </FieldDescription>
         </div>
-        <p id="subdomain-status" className="min-h-5 text-sm" aria-live="polite">
-          {check.state === "checking" && <span className="text-muted-foreground">Checking…</span>}
-          {check.state === "available" && <span className="text-green-700 dark:text-green-400">Available</span>}
-          {check.state === "refused" && <span className="text-destructive">{check.reason}</span>}
-          {check.state === "slow" && <span className="text-muted-foreground">Slow down</span>}
-          {check.state === "error" && (
-            <span className="text-muted-foreground">We couldn't check that name just now.</span>
-          )}
-          {error?.field === "subdomain" && check.state !== "refused" && (
-            <span className="text-destructive">{error.message}</span>
-          )}
-        </p>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="company_name">Company name</Label>
         <Input
           id="company_name"
           name="company_name"
@@ -195,9 +184,56 @@ export function StartForm({ turnstileSiteKey }: { turnstileSiteKey: string }) {
           value={company}
           onChange={(event) => setCompany(event.target.value)}
           aria-invalid={error?.field === "company_name"}
-          className="h-9 text-sm"
+          aria-describedby="company_name-help"
+          className="h-11 bg-mk-surface px-3 text-base md:text-sm"
         />
-      </div>
+      </Field>
+
+      <Field>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="subdomain" className="text-sm font-semibold text-mk-ink">
+            Your address
+          </Label>
+          <FieldDescription className="text-sm text-mk-subtle">
+            Letters, numbers and hyphens. You open your site here.
+          </FieldDescription>
+        </div>
+        <ButtonGroup className="w-full">
+          <ButtonGroupText className="px-3 text-sm text-mk-subtle">
+            https://
+          </ButtonGroupText>
+          <InputGroup className="h-11 flex-1 bg-mk-surface">
+            <InputGroupInput
+              id="subdomain"
+              name="subdomain"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={40}
+              placeholder="yourshop"
+              value={subdomain}
+              onChange={(event) => setSubdomain(event.target.value)}
+              aria-invalid={refused}
+              aria-describedby="subdomain-status"
+              className="px-3 text-base md:text-sm"
+            />
+            <InputGroupAddon align="inline-end" aria-hidden="true">
+              <StatusIcon check={check} refused={refused} />
+            </InputGroupAddon>
+          </InputGroup>
+          <ButtonGroupText className="px-3 text-sm text-mk-subtle">.{AppConfig.onboarding.siteDomain}</ButtonGroupText>
+        </ButtonGroup>
+        <p id="subdomain-status" className="min-h-5 text-sm" aria-live="polite">
+          {check.state === "checking" && <span className="text-mk-subtle">Checking…</span>}
+          {check.state === "available" && <span className="font-medium text-mk-brand">Available</span>}
+          {check.state === "refused" && <span className="text-destructive">{check.reason}</span>}
+          {check.state === "slow" && <span className="text-mk-subtle">Slow down</span>}
+          {check.state === "error" && <span className="text-mk-subtle">We couldn't check that name just now.</span>}
+          {error?.field === "subdomain" && check.state !== "refused" && (
+            <span className="text-destructive">{error.message}</span>
+          )}
+        </p>
+      </Field>
 
       <div ref={widget} />
 
@@ -207,9 +243,27 @@ export function StartForm({ turnstileSiteKey }: { turnstileSiteKey: string }) {
         </p>
       )}
 
-      <Button type="submit" disabled={!canSubmit} className="w-full h-9">
+      <button
+        type="submit"
+        disabled={!canSubmit}
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-mk-pill bg-mk-brand px-6 font-mk-sans text-mk-body font-bold text-mk-on-dark hover:bg-mk-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mk-focus disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-150 motion-safe:ease-mk"
+      >
         {submitting ? "Creating your site…" : "Create my site"}
-      </Button>
+      </button>
     </form>
   );
+}
+
+// The live check's state as an icon at the end of the address field. Decorative: the text below says it.
+function StatusIcon({ check, refused }: { check: Check; refused: boolean }) {
+  if (refused) {
+    return <HugeiconsIcon icon={AlertCircleIcon} strokeWidth={2} className="size-4 text-destructive" />;
+  }
+  if (check.state === "checking") {
+    return <HugeiconsIcon icon={Loading03Icon} strokeWidth={2} className="size-4 text-mk-subtle motion-safe:animate-spin" />;
+  }
+  if (check.state === "available") {
+    return <HugeiconsIcon icon={CheckmarkCircle02Icon} strokeWidth={2} className="size-4 text-mk-brand" />;
+  }
+  return null;
 }
