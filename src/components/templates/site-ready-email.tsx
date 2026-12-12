@@ -18,7 +18,7 @@ export default function SiteReadyEmail({ firstName = "there", openUrl }: SiteRea
             <Section className="mt-4">
               <Text className="text-base text-zinc-700 m-0">Hello {firstName},</Text>
               <Text className="text-base text-zinc-700 mt-3">
-                Your own {AppConfig.appName} site is ready, with your 30 day trial running. Open it to set
+                Your own {AppConfig.appName} site is ready, with your {AppConfig.trial.freeDays} day trial running. Open it to set
                 your password and set up your company.
               </Text>
             </Section>

@@ -124,3 +124,23 @@ test("the start form names the trial from AppConfig, never a typed day count", a
   assert.match(source, /\{AppConfig\.trial\.freeDays\} day trial/);
   assert.doesNotMatch(source, /\d+ day trial/);
 });
+
+test("the sign up email names the trial from AppConfig, never a typed day count", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../../src/components/templates/site-ready-email.tsx", import.meta.url), "utf8");
+  assert.match(source, /\{AppConfig\.trial\.freeDays\} day trial/);
+  assert.doesNotMatch(source, /\d+ day trial/);
+});
+
+test("the address field's cells join at their seams on /welcome", async () => {
+  const { readFile } = await import("node:fs/promises");
+  // ButtonGroup rounds the right side of its last [data-slot] child. Without a slot on ButtonGroupText the
+  // input before the .rarebooks.cc cell was rounded and the seam looked broken.
+  const group = await readFile(new URL("../../src/components/components/ui/button-group.tsx", import.meta.url), "utf8");
+  assert.match(group, /data-slot="button-group-text"/);
+  // One border color for every cell: the --color-* names are set on .mk-welcome, plus a base border rule.
+  const css = await readFile(new URL("../../src/styles/welcome.css", import.meta.url), "utf8");
+  assert.match(css, /--color-border: var\(--color-mk-border\)/);
+  assert.match(css, /--color-input: var\(--color-mk-border\)/);
+  assert.match(css, /\.mk-welcome \*,[\s\S]*border-color: var\(--color-border\)/);
+});
