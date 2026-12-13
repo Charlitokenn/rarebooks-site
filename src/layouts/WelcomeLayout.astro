@@ -6,6 +6,7 @@
 import "../styles/welcome.css";
 import { UserButton } from "@clerk/astro/components";
 import TawkWidget from "@components/TawkWidget.astro";
+import TiktokPixel from "@components/TiktokPixel.astro";
 import MkLogo from "@components/marketing/MkLogo.astro";
 
 interface Props {
@@ -26,6 +27,7 @@ const { user } = Astro.props;
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Welcome to RareBooks</title>
+    <TiktokPixel />
   </head>
   <body class="mk-welcome min-h-svh overflow-x-hidden">
     <header class="border-b border-mk-border bg-mk-surface px-4 sm:px-6">
