@@ -16,10 +16,6 @@ export const welcomeDocs: WelcomeDoc[] = [
   { title: "Set up opening balances", href: "/getting-started/setup-opening-balances/" },
 ];
 
-// AC-5, AC-7: the four steps of the checklist, in order.
-export const welcomeSteps = [
-  "Request received",
-  "Getting your site",
-  "Making your account",
-  "Setting up your address",
-] as const;
+// AC-5, AC-7: the three steps of the checklist, in order. The address is set up after Ready, while the owner works
+// on the site's temporary address, so it is no longer a step here (spec 0038 AC-15).
+export const welcomeSteps = ["Request received", "Getting your site", "Making your account"] as const;

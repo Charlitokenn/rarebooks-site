@@ -56,14 +56,14 @@ test("HEAD and prefetch headers count as a prefetch, a plain GET does not (AC-3,
   assert.equal(isPrefetch(new Request(url, { headers: { "Sec-Purpose": "other" } })), false);
 });
 
-test("the current step follows the status and step (AC-5)", () => {
-  // covers: AC-5
+test("the current step follows the status, Making your account for any Preparing step (AC-5)", () => {
+  // covers: AC-5, spec 0038 AC-15
   assert.equal(currentStep("Queued", null), 1);
   assert.equal(currentStep("Claiming", null), 1);
   assert.equal(currentStep("Preparing", "Owner"), 2);
   assert.equal(currentStep("Preparing", null), 2);
   assert.equal(currentStep("Preparing", "Something new"), 2);
-  assert.equal(currentStep("Preparing", "Domain"), 3);
+  assert.equal(currentStep("Preparing", "Domain"), 2);
 });
 
 test("steps before the current one are done and after it wait, with one aria-current step (AC-5)", () => {
@@ -74,25 +74,25 @@ test("steps before the current one are done and after it wait, with one aria-cur
       ["Request received", "Done", false],
       ["Getting your site", "Done", false],
       ["Making your account", "In progress", true],
-      ["Setting up your address", "Waiting", false],
     ],
   );
   assert.deepEqual(
     checklist("Queued", null).map((s) => s.state),
-    ["Done", "In progress", "Waiting", "Waiting"],
+    ["Done", "In progress", "Waiting"],
   );
 });
 
 test("a Failed sign up marks the step it stopped at as Failed (AC-7)", () => {
-  // covers: AC-7
+  // covers: AC-7, spec 0038 AC-15
   const failedAt = (step: string | null) =>
     checklist("Failed", step).find((s) => s.state === "Failed")?.title;
   assert.equal(failedAt("Owner"), "Making your account");
-  assert.equal(failedAt("Domain"), "Setting up your address");
+  assert.equal(failedAt("Domain"), "Making your account");
+  assert.equal(failedAt("Something new"), "Making your account");
   assert.equal(failedAt(null), "Getting your site");
   assert.deepEqual(
     checklist("Failed", "Domain").map((s) => s.state),
-    ["Done", "Done", "Done", "Failed"],
+    ["Done", "Done", "Failed"],
   );
 });
 

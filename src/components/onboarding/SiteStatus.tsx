@@ -14,7 +14,6 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Alert02Icon,
   Globe02Icon,
-  Link01Icon,
   MailReceive01Icon,
   Tick02Icon,
   UserAdd01Icon,
@@ -208,11 +207,16 @@ function ReadyCard({ firstName, address, retry }: { firstName: string; address: 
     <section className={card}>
       <div className="flex flex-col gap-2">
         <Greeting firstName={firstName} />
-        {address && (
-          <p className="text-mk-body text-mk-subtle">
-            Your site is ready at <span className="font-semibold text-mk-ink">{bareAddress(address)}</span>
-          </p>
-        )}
+        {/* Spec 0038 AC-16: Ready comes before the address is set up, so the address is the one it will have. */}
+        <p className="text-mk-body text-mk-subtle">
+          Your site is ready.
+          {address && (
+            <>
+              {" "}
+              Its address will be <span className="font-semibold text-mk-ink">{bareAddress(address)}</span>.
+            </>
+          )}
+        </p>
       </div>
       {retry && (
         <p className="text-sm text-destructive" role="alert">
@@ -231,13 +235,12 @@ function ReadyCard({ firstName, address, retry }: { firstName: string; address: 
 // AC-5: each step's state is visible text (the subtitle), not colour alone, and the current row has
 // aria-current="step". Colours are mk tokens.
 
-const stepIcons = [MailReceive01Icon, Globe02Icon, UserAdd01Icon, Link01Icon];
+const stepIcons = [MailReceive01Icon, Globe02Icon, UserAdd01Icon];
 
 const stepDetails: Record<(typeof welcomeSteps)[number], string> = {
   "Request received": "We have your company name and address.",
   "Getting your site": "We're taking a fresh site for you.",
   "Making your account": "We're creating your owner account on your site.",
-  "Setting up your address": "We're pointing your address at your site.",
 };
 
 const stateText: Record<StepState, string> = {
