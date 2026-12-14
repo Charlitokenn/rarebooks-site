@@ -40,6 +40,7 @@ import frauncesItalicUrl from "@fontsource-variable/fraunces/files/fraunces-lati
 // import { ClientRouter } from 'astro:transitions';
 import TawkWidget from "@components/TawkWidget.astro";
 import TiktokPixel from "@components/TiktokPixel.astro";
+import MetaPixel from "@components/MetaPixel.astro";
 import { jsonLdText } from "../lib/marketing/jsonLd.ts";
 
 // Spec 0022 AC-9: the PostHog project key, a public `phc_` key set in production only. Empty or missing
@@ -128,6 +129,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, AppConfig.urls.rootUrl).toString()
       )
     }
     <TiktokPixel />
+    <MetaPixel />
   </head>
   <body class="min-h-screen overflow-x-hidden">
     <slot />
