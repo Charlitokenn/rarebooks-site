@@ -10,7 +10,7 @@ import * as React from "react";
 import { Resend } from "resend";
 
 import SiteFailedEmail from "../../../components/templates/site-failed-email.tsx";
-import SiteReadyEmail from "../../../components/templates/site-ready-email.tsx";
+import SiteReadyEmail, { SITE_READY_SUBJECT } from "../../../components/templates/site-ready-email.tsx";
 import { AppConfig } from "../../../constants";
 import { welcomeOpenPath } from "../../../constants/welcome.ts";
 import {
@@ -34,6 +34,18 @@ async function signed(body: Record<string, unknown>, status: number): Promise<Re
     headers[SIGNATURE_HEADER] = await sign(data, env.CONTROL_SIGNING_SECRET);
   }
   return new Response(data, { status, headers });
+}
+
+/** The shop's address from the notice, kept only when it is an https address under this site's own domain. */
+function shopAddress(value: unknown, siteUrl: string = env.PUBLIC_SITE_URL): string | undefined {
+  if (typeof value !== "string") return undefined;
+  try {
+    const url = new URL(value);
+    const domain = new URL(siteUrl).host;
+    return url.protocol === "https:" && url.host.endsWith(`.${domain}`) ? `https://${url.host}` : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 async function sendEmail(to: string, subject: string, element: React.ReactElement): Promise<boolean> {
@@ -69,7 +81,7 @@ export const POST: APIRoute = async ({ request }) => {
     return signed({}, 401);
   }
   const echo = { issued_at: body.issued_at };
-  const { request_id: requestId, status, email, first_name: firstName } = body;
+  const { request_id: requestId, status, email, first_name: firstName, address: rawAddress } = body;
   if (
     typeof requestId !== "string" ||
     typeof email !== "string" ||
@@ -93,10 +105,11 @@ export const POST: APIRoute = async ({ request }) => {
     status === "Ready"
       ? await sendEmail(
           email,
-          "Your RareBooks site is ready",
+          SITE_READY_SUBJECT,
           React.createElement(SiteReadyEmail, {
             firstName: name,
             openUrl: `${env.PUBLIC_SITE_URL.replace(/\/+$/, "")}${welcomeOpenPath}`,
+            address: shopAddress(rawAddress),
           }),
         )
       : await sendEmail(email, "We're on it: your RareBooks site", React.createElement(SiteFailedEmail, { firstName: name }));
