@@ -44,8 +44,10 @@ async function sendEmail(to: string, subject: string, element: React.ReactElemen
       subject,
       html: await render(element),
     });
+    if (error) console.error(`notify: Resend refused the email: ${error.name}: ${error.message}`);
     return !error;
-  } catch {
+  } catch (thrown) {
+    console.error(`notify: sending the email threw: ${thrown instanceof Error ? `${thrown.name}: ${thrown.message}` : String(thrown)}`);
     return false;
   }
 }
