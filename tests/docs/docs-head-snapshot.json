@@ -164,6 +164,31 @@
     "description": "A tax template has one or more tax rates and the accounts that get the tax.",
     "canonical": "https://rarebooks.cc/masters/taxes/"
   },
+  "/online-store/ad-pixels/": {
+    "title": "TikTok and Meta Pixels | RareBooks",
+    "description": "Add your TikTok or Meta pixel to your online store, so your ads can learn which visitors look and buy.",
+    "canonical": "https://rarebooks.cc/online-store/ad-pixels/"
+  },
+  "/online-store/delivery-and-payments/": {
+    "title": "Delivery, Pickup, and Payments | RareBooks",
+    "description": "Set how buyers get their orders from your online store, and how they pay you.",
+    "canonical": "https://rarebooks.cc/online-store/delivery-and-payments/"
+  },
+  "/online-store/online-orders/": {
+    "title": "Online Orders | RareBooks",
+    "description": "Handle the orders from your online store: record the payment, fulfil the order, or cancel it.",
+    "canonical": "https://rarebooks.cc/online-store/online-orders/"
+  },
+  "/online-store/publish-items/": {
+    "title": "Publish Items | RareBooks",
+    "description": "Choose which items buyers see in your online store, and write the text and pictures that they see.",
+    "canonical": "https://rarebooks.cc/online-store/publish-items/"
+  },
+  "/online-store/set-up-your-store/": {
+    "title": "Set Up Your Online Store | RareBooks",
+    "description": "Turn on a public store on your RareBooks site, where buyers order your items without an account.",
+    "canonical": "https://rarebooks.cc/online-store/set-up-your-store/"
+  },
   "/settings/customize-form/": {
     "title": "Customize Form | RareBooks",
     "description": "Customize Form adds your own fields to the forms of RareBooks.",

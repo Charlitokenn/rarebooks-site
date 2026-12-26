@@ -1,0 +1,60 @@
+---
+title: "TikTok and Meta Pixels"
+description: "Add your TikTok or Meta pixel to your online store, so your ads can learn which visitors look and buy."
+sidebar:
+  order: 5
+---
+
+A pixel tells an ad network what visitors do in your [online store](/online-store/set-up-your-store/) after they click your ad. The network can then show you which ads bring orders. You can add a TikTok pixel, a Meta pixel for Facebook and Instagram, or both. If you do not use ads, leave these fields empty. The store then loads no pixel.
+
+## Add a Pixel
+
+1. In your TikTok or Meta ad account, open Events Manager, and copy the ID of your pixel.
+2. In RareBooks, click **Online Store** in the sidebar, and go to **Ad tracking**.
+3. Paste the ID in **TikTok Pixel ID** or **Meta Pixel ID**. You can also paste the whole pixel code. RareBooks keeps only the ID.
+4. If **Rate for 1 US Dollar** shows, enter how much of your currency is 1 US dollar, such as `2600`.
+5. Click **Save**.
+
+Only a **Books Manager** or a **System Manager** can change these fields. You do not add any code to your store.
+
+### Rate for 1 US Dollar
+
+The ad networks do not take every currency. For example, neither network lists the Tanzanian shilling. When a network does not take your currency, the store sends the amounts in US dollars at this rate. Without a rate, the network gets the events, but no amounts. The field does not show when your company currency is the US dollar.
+
+RareBooks uses the rate only for ads. It changes nothing in your accounts. Update it when the exchange rate changes a lot.
+
+## What the Networks Get
+
+| Event | When |
+| --- | --- |
+| Page view | A visitor opens the home page, a group, an item, or the cart. |
+| ViewContent | A visitor opens an item. |
+| AddToCart | A visitor adds an item to the cart. |
+| InitiateCheckout | A visitor clicks **Checkout** in the cart. |
+| Purchase | A buyer places an order. Each order counts once, with its items and its total. |
+
+A **Purchase** counts when the buyer places the order, not when they pay. If you cancel the order later, the network keeps it. So the orders in your ad reports are not the same as your sales.
+
+The store does not send the name, the phone number, the address, or the order number of a buyer. The TikTok pixel also reports by itself which buttons and links a visitor presses.
+
+## Test Your Pixel
+
+Check that the events arrive before you pay for ads.
+
+1. Open the **Test events** tool in the Events Manager of the network.
+2. Open your store in a private window, or on a phone where you are not signed in to RareBooks. The store never loads a pixel for a signed in user.
+3. Open an item, add it to the cart, and place a test order.
+4. Check that each event shows in the tool, with the right amount and currency.
+5. In RareBooks, [cancel the test order](/online-store/online-orders/#cancel-an-order).
+
+If no event shows, check the ID, and use a browser that does not block ads or tracking.
+
+## What Buyers Are Told
+
+While a pixel is set, each store page has the line "This store uses ad pixels." with a link to the privacy page. That page names the networks, says what they record, and has a **Turn off ad tracking** button. RareBooks adds this text for you, also when you did not write a **Privacy Policy**.
+
+Some visitors turn off tracking, or use a browser that blocks it. The store then sends nothing about them, so your ad reports can show fewer orders than RareBooks. A blocked pixel never stops an order.
+
+## Remove a Pixel
+
+Clear the ID, and click **Save**. The store stops loading the pixel, and the notice for buyers goes away.

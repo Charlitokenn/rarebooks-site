@@ -103,6 +103,10 @@ export default defineConfig({
           ],
         },
         {
+          label: "Online Store",
+          items: [{ autogenerate: { directory: "online-store", collapsed: true } }],
+        },
+        {
           label: "Masters",
           items: [{ autogenerate: { directory: "masters", collapsed: true } }],
         },

@@ -28,6 +28,8 @@ In this table, **All** means create, edit, submit, cancel, and delete. A dash (�
 | POS shifts | Create, edit, and submit their own | Create, edit, submit, and cancel | All |
 | Payments | Read their own | Create, edit, submit, and cancel | All |
 | Quotes, purchase invoices, shipments, purchase receipts, stock movements | — | Create, edit, submit, and cancel | All |
+| Online orders | — | Read, record payments, fulfil, and cancel | The same, and delete orders that are not fulfilled |
+| Online store settings, and publishing items | — | — | Edit |
 | Leads | — | Create, edit, and delete | All |
 | Item enquiries | Create and edit | Create, edit, and delete | All |
 | Customers, suppliers, and addresses | Create and edit | Create, edit, and delete | All |
@@ -55,6 +57,7 @@ RareBooks makes the accounting, stock, and loyalty point ledger entries when you
 - Each POS profile has its own shift. The users listed on a profile, and every Books Manager, can open and close its shift. See [POS Profile](/transactions/point-of-sale/#pos-profile).
 - When location tracking is on, a user listed on the **Users** table of some locations sees only the documents of those locations, and cannot open the Balance Sheet or the Trial Balance. See [Location Tracking](/settings/location-tracking/).
 - A Books Cashier does not make payments directly. The POS makes the payment of each sale. A cashier sees only these payments, and does not see purchase payments.
+- Only a Books Manager or a System Manager sees **Online Store** in the sidebar. A Books User handles the orders of the store, but does not see its settings or which items are published. See [Online Orders](/online-store/online-orders/).
 - Only a Books Manager sees the value of stock. A Books User sees the quantities, but not the valuation rate or the stock value.
 - The server fills the accounts of the documents that a Books User makes, such as the account of an invoice and the cash or bank account of a payment. A Books User does not see these accounts. To let a Books User pay into different bank accounts, make a payment method for each bank account.
 - When the POS is on, the **Can Change Rate** and **Can Change Discount** settings of the POS apply to all sales invoices, not only to POS invoices. Only a Books Manager or a System Manager can go past them on a normal sales invoice.

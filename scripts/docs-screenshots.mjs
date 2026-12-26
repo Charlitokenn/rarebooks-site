@@ -1,6 +1,10 @@
-// Takes the docs screenshots for location tracking, POS profiles and notifications (spec 0032 AC-8 to AC-10).
+// Takes the docs screenshots for location tracking, POS profiles and notifications (spec 0032 AC-8 to AC-10), and
+// for the online store.
 //
 //   BOOKS_SHOTS_PASSWORD=<admin password> npm run screenshots:docs
+//   BOOKS_SHOTS_PASSWORD=<admin password> npm run screenshots:docs -- online-store
+//
+// With a word after `--`, only the shots with that word in their file name are taken.
 //
 // Runs only against the local seeded USD demo site, BOOKS_SHOTS_USD_URL (default http://shots-usd.localhost:8000),
 // never a customer site: any address that is not localhost or a *.localhost host is refused before signing in.
@@ -25,6 +29,10 @@
 // docs.manager@example.test in its own browser session (spec 0032 AC-10). Without the placeholders, or when that
 // user can't sign in, the shot is skipped with a message naming the cause and the other shots are still written.
 //
+// The online store shots turn the demo site's store on, publish the seeded items in three item groups and place one
+// order as a buyer, each only when missing. The settings shot shows the site's own address, so give the capture site a
+// made up one first: `bench --site shots-usd.localhost set-config host_name https://kilima-hardware.example`.
+//
 // Every shot is 1600 by 1000 pixels (deviceScaleFactor 1), like the other *-v4.png docs images, and is written
 // to public/images/docs/.
 
@@ -47,11 +55,23 @@ const SHOTS_USER = "docs.shots@example.test";
 const MANAGER_USER = "docs.manager@example.test";
 const MANAGER_ROLE = "Books Manager";
 
+const STORE = "Books Store Settings";
+const DELIVERY_ITEM = "Local delivery";
+// The seeded items that go on the store, by the item group the store home shows them under.
+const STORE_GROUPS = {
+  Building: ["Cement 50kg bag", "Iron sheet 3m gauge 30", "Steel bar 12mm 12m", "Tile adhesive 20kg"],
+  Electrical: ["Electric cable 2.5mm 100m", "LED bulb 9W", "Socket outlet double"],
+  Paint: ["Emulsion paint white 4L", "Gloss paint red 1L", "Paint brush 3 inch"],
+};
+
 // Profile fields that are not copied to the Branch profile: Frappe's own, and the ones the script sets.
 const NOT_COPIED = new Set([
   "name", "owner", "creation", "modified", "modified_by", "docstatus", "idx", "doctype",
   "inventory", "cash_account", "users",
 ]);
+
+// Made up, like every name on the demo site. 555 01xx numbers are kept for fiction.
+const BUYER = { name: "Neema Mushi", phone: "+1 202 555 0143", area: "12 Harbour Road", note: "Please call before you come." };
 
 /** A shot that cannot be taken on this site, so it is skipped rather than failing the others. */
 class SkipShot extends Error {}
@@ -92,6 +112,48 @@ const SHOTS = [
     },
   },
   {
+    file: "books-docs-online-store-1-settings-v4.png",
+    route: "/books/online-store",
+    store: true,
+    async ready(page) {
+      await page.getByText("Store is on", { exact: true }).waitFor({ timeout: TIMEOUT });
+      await settle(page);
+    },
+  },
+  {
+    file: "books-docs-online-store-2-store-home-v4.png",
+    route: "/",
+    store: true,
+    asBuyer: true,
+    async ready(page) {
+      await page.getByRole("heading", { name: "Building" }).waitFor({ timeout: TIMEOUT });
+    },
+  },
+  {
+    file: "books-docs-online-store-3-publish-items-v4.png",
+    route: "/books/list/Item",
+    store: true,
+    async ready(page) {
+      await page.getByRole("button", { name: "Select", exact: true }).click({ timeout: TIMEOUT });
+      for (const item of ["Wheelbarrow", "Claw hammer"]) {
+        await page.getByRole("row").filter({ hasText: item }).getByRole("checkbox").check({ timeout: TIMEOUT });
+      }
+      await page.getByRole("button", { name: "Online store", exact: true }).click({ timeout: TIMEOUT });
+      await page.getByRole("menuitem", { name: "Publish on store" }).waitFor({ timeout: TIMEOUT });
+      await settle(page);
+    },
+  },
+  {
+    file: "books-docs-online-store-4-order-v4.png",
+    route: "/books/list/OnlineOrder",
+    store: true,
+    async ready(page) {
+      await page.getByRole("row").filter({ hasText: BUYER.name }).first().click({ timeout: TIMEOUT });
+      await page.getByRole("button", { name: "Copy order link" }).waitFor({ timeout: TIMEOUT });
+      await settle(page);
+    },
+  },
+  {
     file: "books-docs-notifications-1-settings-tab-v4.png",
     route: "/books/settings?tab=NotificationSettings",
     asManager: true,
@@ -115,6 +177,13 @@ if (!PASSWORD) {
 }
 assertLocal(SITE);
 
+const only = process.argv[2] ?? "";
+const picked = SHOTS.filter(({ file }) => file.includes(only));
+if (!picked.length) {
+  console.error(`No shot has "${only}" in its file name.`);
+  process.exit(1);
+}
+
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
 const skipped = [];
@@ -125,12 +194,13 @@ try {
   if (adminStatus !== 200) {
     throw new Error(`Could not sign in to ${SITE} (HTTP ${adminStatus}); check BOOKS_SHOTS_PASSWORD.`);
   }
-  const managerSkip = await prepareDemoData(page);
+  const managerSkip = picked.some(({ store }) => !store) ? await prepareDemoData(page) : null;
+  if (picked.some(({ store }) => store)) await prepareStore(page);
 
-  for (const shot of SHOTS) {
+  for (const shot of picked) {
     const target = `${SITE}${shot.route}`;
-    // The manager's shot gets its own session, so the other shots stay as Administrator.
-    const shotContext = shot.asManager ? await newShotContext() : null;
+    // The manager's and the buyer's shots get their own session, so the other shots stay as Administrator.
+    const shotContext = shot.asManager || shot.asBuyer ? await newShotContext() : null;
     try {
       const shotPage = shotContext ? await shotContext.newPage() : page;
       if (shot.asManager) await signInManager(shotPage, managerSkip);
@@ -296,6 +366,81 @@ async function prepareManager(page) {
     console.log(`Gave ${MANAGER_USER} the ${MANAGER_ROLE} role and turned it on.`);
   }
   return null;
+}
+
+/** The demo shop's online store: on, with items in groups and one order, each step only when missing. */
+async function prepareStore(page) {
+  const accounting = await get(page, "Books Accounting Settings", "Books Accounting Settings");
+  if (!accounting.enableitem_group) {
+    await write(page, "PUT", "Books Accounting Settings", "Books Accounting Settings", { enableitem_group: 1 });
+  }
+  for (const [group, items] of Object.entries(STORE_GROUPS)) {
+    if (!(await get(page, "Books Item Group", group))) await write(page, "POST", "Books Item Group", "", { name: group });
+    for (const name of items) {
+      const item = await get(page, "Books Item", name);
+      if (!item) throw new Error(`The demo item ${name} is missing; seed the site first.`);
+      if (!item.show_in_store || item.item_group !== group) {
+        await write(page, "PUT", "Books Item", name, { item_group: group, show_in_store: 1 });
+      }
+    }
+  }
+  if (!(await get(page, "Books Item", DELIVERY_ITEM))) {
+    await write(page, "POST", "Books Item", "", { name: DELIVERY_ITEM, item_type: "Service", item_usage: "Sales" });
+  }
+
+  const store = await get(page, STORE, STORE);
+  if (!store.store_enabled) {
+    await write(page, "PUT", STORE, STORE, {
+      store_enabled: 1,
+      store_name: "Kilima Hardware",
+      store_tagline: "Tools, paint and building supplies",
+      brand_color: "#0f766e",
+      offer_delivery: 1,
+      delivery_location: "Stores",
+      delivery_fee: 5,
+      delivery_fee_item: DELIVERY_ITEM,
+      offer_pickup: 1,
+      pickup_points: [
+        { label: "Main shop", address: "4 Market Street", opening_hours: "Monday to Saturday, 8 to 6", location: "Stores" },
+      ],
+      payment_options: [
+        { label: "Bank transfer", instructions: "Kilima Bank, account 0100 200 300", payment_method: "Bank" },
+      ],
+      pay_on_delivery: 1,
+      pay_on_delivery_method: "Cash",
+      whatsapp_number: "12025550143",
+      email: "shop@kilima-hardware.example",
+      return_policy: "Bring it back unused within 7 days, with your order number.",
+    });
+    console.log("Turned the online store on.");
+  }
+
+  const { body } = await call(page, "GET", "Books Online Order", "");
+  if (!body.data?.length) await placeOrder();
+}
+
+/** Orders two bags of cement as a buyer would, with no account. */
+async function placeOrder() {
+  const context = await newShotContext();
+  try {
+    const page = await context.newPage();
+    await page.goto(`${SITE}/item/${encodeURIComponent("Cement 50kg bag")}`, { timeout: TIMEOUT });
+    await page.getByRole("button", { name: "Add to cart" }).click({ timeout: TIMEOUT });
+    await page.goto(`${SITE}/cart`, { timeout: TIMEOUT });
+    await page.getByRole("button", { name: "One more" }).click({ timeout: TIMEOUT });
+    await page.getByRole("radio", { name: "Delivery" }).check({ timeout: TIMEOUT });
+    await page.getByRole("link", { name: "Checkout" }).click({ timeout: TIMEOUT });
+    await page.getByLabel("Name", { exact: true }).fill(BUYER.name, { timeout: TIMEOUT });
+    await page.getByLabel("Phone", { exact: true }).fill(BUYER.phone);
+    await page.getByLabel("Area or street").fill(BUYER.area);
+    await page.getByLabel(/note/i).fill(BUYER.note);
+    await page.getByRole("radio", { name: "Bank transfer" }).check({ timeout: TIMEOUT });
+    await page.getByRole("button", { name: "Place order" }).click({ timeout: TIMEOUT });
+    await page.getByRole("heading", { name: "Thank you" }).waitFor({ timeout: TIMEOUT });
+    console.log("Placed one order as a buyer.");
+  } finally {
+    await context.close();
+  }
 }
 
 /** A document, or null when it does not exist. */

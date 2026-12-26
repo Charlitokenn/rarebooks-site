@@ -1,0 +1,74 @@
+---
+title: "Delivery, Pickup, and Payments"
+description: "Set how buyers get their orders from your online store, and how they pay you."
+sidebar:
+  order: 3
+---
+
+Buyers choose how to get their order in the cart, and how to pay at checkout. You set both in **Online Store** in the sidebar. To turn on the store, you need at least one way to get an order, and at least one way to pay.
+
+## Delivery
+
+1. In **Online Store**, turn on **Offer delivery**.
+2. In **Deliver From**, select the location that delivery orders take their stock from. It shows only when inventory is on.
+3. In **Delivery Fee**, enter the fee. Enter `0` for free delivery.
+4. If you charge a fee, select an item in **Bill Delivery Fee As**.
+5. Click **Save**.
+
+The fee is the same for every delivery order. RareBooks adds it to the sales invoice as a row with the item that you select, so it posts to the income account of that item. The item must have the type **Service** and the purpose **Sales** or **Both**. If you do not have one, [create an item](/masters/items/#create-an-item) such as `Delivery` first. If the item has a tax, the store adds the tax to the fee.
+
+## Pickup
+
+1. In **Online Store**, turn on **Offer pickup**.
+2. In **Pickup Points**, click **Add row**.
+3. Enter the **Label**, such as `Main shop`, and the **Address**. Buyers see both.
+4. Select the **Location** that holds the stock of this pickup point. It shows only when inventory is on.
+5. Optional. Open the row, and enter the **Opening Hours**.
+6. Click **Save**.
+
+Each pickup point needs its own location. Buyers can order only the stock at the location of the pickup point that they choose. For delivery, the store counts the stock of all your locations.
+
+To stop using a pickup point for a time, clear **Enabled** in its row.
+
+## Payments
+
+RareBooks does not take money from buyers. The buyer pays you directly, and you record the payment when you have the money.
+
+### Pay Before Delivery
+
+1. In **Payment Options**, click **Add row**.
+2. Enter a **Label**, such as `M-Pesa Lipa Namba`. Buyers choose by this name.
+3. In **Instructions**, write how to pay, such as the number and the account name.
+4. In **Record Payments As**, select the payment method that your staff record the payment with. If it is not in the list, [add it](#add-a-payment-method) first.
+5. Click **Save**.
+
+Buyers see the instructions after they place the order, on the page of their order. This page also shows the exact total, and asks them to write the order number as the payment reference.
+
+:::tip[Check Your Payment Details]
+Buyers send money to the number that you write here. Place a test order, and read the instructions as a buyer sees them. Then cancel the test order.
+:::
+
+### Add a Payment Method
+
+RareBooks starts with the payment methods **Bank** and **Cash**. To keep mobile money apart from your bank account, add a payment method for it:
+
+1. Click **Sales** > **Sales Payments** in the sidebar, and click **New**.
+2. In **Payment Method**, type the new name, such as `Mobile Money`, and click **Create**.
+3. In the panel that opens, select the **Type** and the **Account** that receives the money, and click **Save**.
+4. Leave the payment without saving it.
+
+You can now select the new payment method in **Online Store**.
+
+### Pay on Delivery or Pickup
+
+Turn on **Pay on delivery or pickup**, and select the payment method in **Record Payments On Delivery As**. Buyers can then choose **Pay on delivery** or **Pay on pickup** at checkout.
+
+## How Long Items Are Kept
+
+When a buyer places an order, the store keeps the items for that buyer, so another buyer cannot order the same last item. **Hold Unpaid Orders For (Hours)** sets how long an unpaid order keeps its items. The default is 48 hours, and you can set 1 to 336 hours. After that, other buyers can order the items again.
+
+An order that you mark as paid keeps its items until you fulfil it or cancel it.
+
+:::note[Sales in the Shop]
+Kept items do not stop a sale in the POS, an invoice, or a shipment. If you sell the last item in the shop, an online order can be short of stock. The order then shows a **Not enough stock** message.
+:::

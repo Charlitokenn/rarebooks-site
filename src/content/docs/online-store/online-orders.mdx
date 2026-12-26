@@ -1,0 +1,100 @@
+---
+title: "Online Orders"
+description: "Handle the orders from your online store: record the payment, fulfil the order, or cancel it."
+sidebar:
+  order: 4
+---
+
+Each order from your [online store](/online-store/set-up-your-store/) shows in **Sales** > **Online Orders**. The list shows in the sidebar after you turn on the store for the first time. Books Users, Books Managers, and System Managers can handle orders. A Books Cashier cannot see them.
+
+An online order is not a sale yet. It changes nothing in your accounts or your stock until you fulfil it.
+
+## See New Orders
+
+The list opens with the orders that are still open, the newest first. To see all orders, clear the filter. The search box finds an order in every status by its number, the name of the buyer, or the phone number.
+
+You can get a **New online order** notification on your phone or computer. See [Notifications](/settings/notifications/).
+
+| Status | Meaning |
+| --- | --- |
+| **Waiting for payment** | The buyer must pay before you send the order. The store keeps the items for them. |
+| **Pay on delivery**, **Pay on pickup** | The buyer pays when they get the order. The store keeps the items for them. |
+| **Paid** | You recorded the payment. The store keeps the items until you fulfil or cancel the order. |
+| **Hold ended**, **Expired** | The time to keep the items passed, and the order is not paid. Other buyers can order the items. |
+| **Fulfilled** | The order is now a sale. |
+| **Cancelled**, **Cancelled, was paid** | You cancelled the order. If it was paid, give the money back to the buyer. |
+
+## Work an Order
+
+Open an order to see the buyer, the items, the total, and the place of delivery or pickup. The main button in the page header is the usual next step. The other actions are in the **…** menu. On a phone, the main button is at the bottom of the page.
+
+![Online order WEB-0001 with the status Waiting for payment, the WhatsApp, Call, and Copy order link buttons, the buyer, the delivery place, the payment details, and the Mark as paid button.](/images/docs/books-docs-online-store-4-order-v4.png)
+
+You cannot change the items or the quantities of an order. If the buyer wants something else, cancel the order, and ask them to order again.
+
+### Contact the Buyer
+
+- **WhatsApp** opens a message to the buyer that fits the status of the order. Nothing goes out until you press send. The message is in English, and you can change it first.
+- **Call** calls the phone number of the buyer.
+- **Copy order link** copies the address of the buyer's own order page. Buyers can open this page at any time to see the status of the order. Send the link only to the buyer.
+
+### Record the Payment
+
+When you see the money in your account, record it:
+
+1. Open the order, and click **Mark as paid**.
+2. Check the **Payment method** and the **Paid on** date.
+3. Enter the **Payment reference**, such as the transaction code. You can leave it empty only for cash.
+4. Click **Mark as paid**.
+
+Mark an order as paid only when you have the full total. You cannot record a part of it. The payment posts to your accounts when you fulfil the order. If you made a mistake, click **Mark as not paid** in the **…** menu.
+
+:::caution[Check the Money First]
+A buyer can send a picture of a payment that never arrived. Look in your own mobile money or bank account before you mark an order as paid.
+:::
+
+### Fulfil the Order
+
+Fulfil an order when you hand over the items, or when you send them.
+
+1. Open the order, and click **Fulfil**.
+2. For a delivery order, check **Ship from**. It shows only when inventory is on.
+3. If the order is not paid, answer **Did you receive the money?** Click **Yes, now** and enter the payment, or click **Not yet**.
+4. Click **Fulfil**.
+
+RareBooks makes and submits a [sales invoice](/transactions/sales-invoice/) with the prices that the buyer agreed to. When inventory is on, it also makes the [shipment](/inventory/shipment/) of the items that track inventory. When you have the money, it also makes the [payment](/transactions/payments/). If you clicked **Not yet**, the invoice stays unpaid, and you receive the payment on it later.
+
+If the location does not have enough stock, the order shows **Not enough stock** with the items that are short, and another location that has enough, if there is one. Move or buy the stock first, or select another location for a delivery order. You cannot fulfil a part of an order. If you changed a tax after the buyer ordered, so that the total is different, RareBooks does not fulfil the order. Cancel it, or make the sales invoice yourself.
+
+### Keep the Items Longer
+
+If a buyer needs more time to pay, click **Keep longer** in the **…** menu. The store then keeps the items for the time in **Hold Unpaid Orders For (Hours)**, counted from now. You can do this more than once.
+
+You can also mark an expired order as paid, keep it longer, or fulfil it, if the store still has the stock to sell.
+
+### Change the Customer
+
+When a buyer orders, RareBooks looks for a customer with the same phone number. If it finds none, it makes a new customer. Anyone can type a phone number that is not theirs, so check the customer before you fulfil a large order that is not paid. To select a different customer, click **Change customer** in the **…** menu.
+
+## Cancel an Order
+
+1. Open the order, and click **Cancel order** in the **…** menu.
+2. Select a **Reason**. For **Other**, also write a **Note**.
+3. Click **Cancel order**.
+
+The items are free for other buyers at once. The buyer sees on their order page that the order was cancelled, but not the reason or the note. RareBooks does not send them a message, so contact them yourself.
+
+RareBooks does not give money back. If the order was paid, give the money back to the buyer yourself.
+
+To cancel many orders, click **Select** in the list, select up to 100 orders, and click **Cancel orders**. RareBooks skips the paid orders. Open each paid order to cancel it.
+
+## After the Sale
+
+- If the buyer brings items back, make a [return](/transactions/sales-invoice/#returns) of the sales invoice. The order stays **Fulfilled**.
+- If you cancel the sales invoice of an order, RareBooks also cancels the order. You cannot open the order again.
+- The **History** at the bottom of the order shows who did what, and when.
+- A Books Manager can delete an order that is not fulfilled. This also deletes the buyer's details on the order.
+
+## Orders That You Do Not Trust
+
+One phone number can have only 3 unpaid orders that keep items at the same time, and the store limits the orders from one internet connection. If you get a false order, cancel it with the reason **Fake order**.

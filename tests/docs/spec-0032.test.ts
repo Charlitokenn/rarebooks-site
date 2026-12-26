@@ -48,6 +48,14 @@ const TOUCHED = [
   "getting-started/using-rarebooks-on-a-phone",
   "settings/settings",
   "masters/items",
+  // The online store pages, and the pages that link to them.
+  "online-store/set-up-your-store",
+  "online-store/publish-items",
+  "online-store/delivery-and-payments",
+  "online-store/online-orders",
+  "online-store/ad-pixels",
+  "masters/price-list",
+  "settings/number-series",
 ];
 
 function missing(page: string, needles: string[]): string[] {
