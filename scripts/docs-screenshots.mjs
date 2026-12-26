@@ -31,7 +31,8 @@
 //
 // The online store shots turn the demo site's store on, publish the seeded items in three item groups and place one
 // order as a buyer, each only when missing. The settings shot shows the site's own address, so give the capture site a
-// made up one first: `bench --site shots-usd.localhost set-config host_name https://kilima-hardware.example`.
+// made up one first: `bench --site shots-usd.localhost set-config host_name https://kilima-hardware.example`,
+// and turn its developer mode off after the seed, or Frappe adds the port to that address.
 //
 // Every shot is 1600 by 1000 pixels (deviceScaleFactor 1), like the other *-v4.png docs images, and is written
 // to public/images/docs/.
