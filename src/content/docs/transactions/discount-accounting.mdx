@@ -33,9 +33,15 @@ You cannot turn off discount accounting after you enable it.
 
 To enter an amount instead of a percent, select **Set Discount Amount**, and then enter the **Discount Amount**. This amount is for the full row, not for one unit. It cannot be more than the **Amount** of the row.
 
-The **Discount** field in **Tax and Totals** shows the total of all the item discounts. RareBooks does not have a discount for the whole invoice. To give the same discount on all items, enter it in each row.
+The **Discount** field in **Tax and Totals** shows the total of all the item discounts. An invoice or quote does not have a field for a discount on the whole document. To give the same discount on all items, enter it in each row. In the [Point of Sale](/transactions/point-of-sale/#give-a-discount), a cashier can give one discount on the whole sale.
 
-A [pricing rule](/masters/pricing-rule/) or a [coupon code](/masters/coupon-code/) can also fill the item discounts. Pricing rules need discount accounting. In the [Point of Sale](/transactions/point-of-sale/), the cashier can change discounts only when **Can Change Discount** is on.
+A [pricing rule](/masters/pricing-rule/) or a [coupon code](/masters/coupon-code/) can also fill the item discounts. Pricing rules need discount accounting. In the [Point of Sale](/transactions/point-of-sale/), the cashier can give discounts only when **Can Change Discount** is on, and only up to the **Maximum Discount %**, if you set one.
+
+## Discount on a Whole POS Sale
+
+A sale discount from the POS is split over the items of the sale, in proportion to their amounts. Each item then has its own share, so the tax is correct when the items have different taxes. A return of only some items gives back only their share.
+
+The sales invoice of the sale shows the sale discount in **Tax and Totals**, below **Discount**. You can see it there, but you can change it only in the POS, before the sale is submitted. The **Discount** field and the discount account have the total of all discounts.
 
 ## Discount Before or After Tax
 

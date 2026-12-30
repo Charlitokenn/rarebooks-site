@@ -1,5 +1,5 @@
-// Takes the docs screenshots for location tracking, POS profiles and notifications (spec 0032 AC-8 to AC-10), and
-// for the online store.
+// Takes the docs screenshots for location tracking, POS profiles and notifications (spec 0032 AC-8 to AC-10), for
+// POS discounts (spec 0050 AC-21), and for the online store.
 //
 //   BOOKS_SHOTS_PASSWORD=<admin password> npm run screenshots:docs
 //   BOOKS_SHOTS_PASSWORD=<admin password> npm run screenshots:docs -- online-store
@@ -74,6 +74,9 @@ const NOT_COPIED = new Set([
 // Made up, like every name on the demo site. 555 01xx numbers are kept for fiction.
 const BUYER = { name: "Neema Mushi", phone: "+1 202 555 0143", area: "12 Harbour Road", note: "Please call before you come." };
 
+// Phone shots are 780 by 1688 pixels, twice the size of the screen they are taken on.
+const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+
 /** A shot that cannot be taken on this site, so it is skipped rather than failing the others. */
 class SkipShot extends Error {}
 
@@ -109,6 +112,42 @@ const SHOTS = [
       await picker.waitFor({ timeout: TIMEOUT });
       await picker.getByText(BRANCH_PROFILE).waitFor({ timeout: TIMEOUT });
       await picker.getByText(SEED_PROFILE).first().waitFor({ timeout: TIMEOUT });
+      await settle(page);
+    },
+  },
+  {
+    file: "books-docs-transactional-entries-1-pos-settings-v4.png",
+    route: "/books/settings?tab=POSSettings",
+    async ready(page) {
+      await prepareDiscounts(page);
+      // The app drops this address once the dialog is open, so open it again rather than reload.
+      await page.goto(`${SITE}/books/settings?tab=POSSettings`, { waitUntil: "networkidle", timeout: TIMEOUT });
+      const maximum = page.getByRole("dialog").getByText("Maximum Discount %", { exact: true });
+      await maximum.waitFor({ timeout: TIMEOUT });
+      await maximum.scrollIntoViewIfNeeded({ timeout: TIMEOUT });
+      await settle(page);
+    },
+  },
+  {
+    file: "books-docs-transactional-entries-7-sale-discount-v4.png",
+    route: "/books/pos",
+    async ready(page) {
+      await fillCart(page);
+      await page.getByRole("button", { name: "Add sale discount" }).click({ timeout: TIMEOUT });
+      const dialog = page.getByRole("dialog", { name: "Sale discount" });
+      await dialog.getByRole("button", { name: "10%" }).click({ timeout: TIMEOUT });
+      await dialog.getByRole("button", { name: "Remove discount" }).waitFor({ timeout: TIMEOUT });
+      await settle(page);
+    },
+  },
+  {
+    file: "books-docs-transactional-entries-5-phone-cart-v4.png",
+    route: "/books/pos",
+    asPhone: true,
+    async ready(page) {
+      await fillCart(page);
+      await page.getByRole("button", { name: /items/ }).last().click({ timeout: TIMEOUT });
+      await page.getByRole("button", { name: "Add sale discount" }).waitFor({ timeout: TIMEOUT });
       await settle(page);
     },
   },
@@ -201,10 +240,12 @@ try {
   for (const shot of picked) {
     const target = `${SITE}${shot.route}`;
     // The manager's and the buyer's shots get their own session, so the other shots stay as Administrator.
-    const shotContext = shot.asManager || shot.asBuyer ? await newShotContext() : null;
+    const shotContext =
+      shot.asManager || shot.asBuyer || shot.asPhone ? await newShotContext(shot.asPhone ? PHONE : {}) : null;
     try {
       const shotPage = shotContext ? await shotContext.newPage() : page;
       if (shot.asManager) await signInManager(shotPage, managerSkip);
+      if (shot.asPhone) await signIn(shotPage, "Administrator");
       const response = await shotPage.goto(target, { waitUntil: "networkidle", timeout: TIMEOUT });
       if (!response?.ok()) throw new Error(`HTTP ${response?.status()}`);
       await shot.ready(shotPage);
@@ -251,8 +292,12 @@ function assertLocal(address) {
 }
 
 /** A browser session for shots: 1600 by 1000, with the support chat widget blocked (it would cover the shot). */
-async function newShotContext() {
-  const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+async function newShotContext(options = {}) {
+  const context = await browser.newContext({
+    viewport: { width: 1600, height: 1000 },
+    deviceScaleFactor: 1,
+    ...options,
+  });
   await context.route(/embed\.tawk\.to/, (route) => route.abort());
   return context;
 }
@@ -281,6 +326,26 @@ async function signInManager(page, managerSkip) {
   const status = await signIn(page, MANAGER_USER);
   if (status === 401) throw new SkipShot(`could not sign in as ${MANAGER_USER} (it may have another password).`);
   if (status !== 200) throw new Error(`Could not sign in as ${MANAGER_USER} (HTTP ${status}).`);
+}
+
+/** Lets the seeded counter give discounts, up to 20% (spec 0050); its settings are read when a page loads. */
+async function prepareDiscounts(page) {
+  await write(page, "PUT", "Books Accounting Settings", "Books Accounting Settings", { enable_discounting: 1 });
+  const allowed = { can_edit_discount: 1, max_discount_percent: 20 };
+  await write(page, "PUT", "Books Pos Settings", "Books Pos Settings", allowed);
+  await write(page, "PUT", "Books Pos Profile", SEED_PROFILE, allowed);
+}
+
+/** Two items in the cart of the seeded counter, with discounts allowed. */
+async function fillCart(page) {
+  await prepareDiscounts(page);
+  await page.reload({ waitUntil: "networkidle", timeout: TIMEOUT });
+  const picker = page.getByTestId("pos-profile-picker");
+  if (await picker.count()) await picker.getByText(SEED_PROFILE).first().click({ timeout: TIMEOUT });
+  for (const item of ["Claw hammer", "Paint brush 3 inch"]) {
+    await page.getByText(item, { exact: true }).first().click({ timeout: TIMEOUT });
+  }
+  await settle(page);
 }
 
 /**

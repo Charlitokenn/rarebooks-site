@@ -27,7 +27,7 @@ Use the POS to sell over the counter. RareBooks records each sale as a sales inv
 
 The setup wizard fills the inventory and the accounts in the **POS Settings** tab. Check them before your first sale.
 
-![POS Settings tab with inventory, counter cash account, write off account, POS UI, default account, item visibility, and the switches.](/images/docs/books-docs-transactional-entries-1-pos-settings-v4.png)
+![POS Settings tab with the inventory, the accounts, the POS UI, the item visibility, the switches, and Maximum Discount %.](/images/docs/books-docs-transactional-entries-1-pos-settings-v4.png)
 
 | Field | Description |
 | --- | --- |
@@ -37,6 +37,9 @@ The setup wizard fills the inventory and the accounts in the **POS Settings** ta
 | Default Account | The receivable account of POS invoices. |
 | POS UI | **Classic** edits the values in the cart row. **Modern** opens a keypad for each value. |
 | Item Visibility | **Inventory Items** (the default), **Non-Inventory Items**, or **All Items**. |
+| Can Change Rate | Cashiers can change the rate of an item. |
+| Can Change Discount | Cashiers can give discounts. This also needs **Enable Discount Accounting**. See [Give a Discount](#give-a-discount). |
+| Maximum Discount % | The most that a cashier can take off an item or a sale. `0` means no limit. A POS profile uses its own value, not this one. |
 | Ignore Pricing Rule | POS sales do not use pricing rules or coupons. |
 
 For scale barcodes that hold the item code and the weight in grams, turn on **Weight Enabled Barcode**. Then fill the **Barcode** section. This section shows only when **Enable Barcodes** is on.
@@ -51,6 +54,7 @@ For example, a shop with two locations makes one profile for each location, each
 | --- | --- |
 | Inventory | The location that the sales of this profile take stock from. |
 | Counter Cash Account | Optional. The cash account of this counter's drawer. If it is empty, the profile uses the **Counter Cash Account** of POS Settings. |
+| Can Change Discount, Maximum Discount % | The same as in POS Settings, for the sales of this profile. A profile with a **Maximum Discount %** of `0` has no limit, also when POS Settings has one. |
 | Users | The users who can sell under this profile. A user can be listed on more than one profile. |
 
 Who can use which profile:
@@ -107,6 +111,43 @@ RareBooks submits the invoice and a payment, and clears the cart. Inventory item
 - To take less than the full amount, turn on **Enable Partial Payment** in the **General** tab of **Settings**. **Submit unpaid** submits the invoice without a payment.
 
 To keep a sale for later, click **Hold**. To open it again, click **Held** in the page header. **Held** shows only the sales of the current profile. A held sale stays with the profile that it was saved under, and any user of that profile can open it. All POS invoices also show in [Sales Invoices](/transactions/sales-invoice/).
+
+## Give a Discount
+
+You can take a discount off one item, or off the whole sale. Two switches must be on:
+
+1. **Enable Discount Accounting**, in the **General** tab of **Settings**. You cannot turn it off later. See [Discount Accounting](/transactions/discount-accounting/).
+2. **Can Change Discount**, in the POS profile that you sell with. If you sell without a profile, turn it on in the **POS Settings** tab.
+
+If the POS is already open, reload it after you change these settings.
+
+### Discount on One Item
+
+1. In the cart, click **Add discount** in the row of the item.
+2. Click **%** or **Amount**, and enter the discount. You can also click a quick percent, such as **10%**. An amount is off the whole row, not off one unit.
+3. Check the new amount, and click **Done**.
+
+The row then shows the discount. Click it to change the discount, or to remove it with **Remove discount**.
+
+### Discount on the Whole Sale
+
+1. Click **Add sale discount** above the totals.
+2. Click **%** or **Amount**, and enter the discount.
+3. Check the **Grand Total**, and click **Done**.
+
+![Sale discount dialog in the POS with 10% selected, the quick percents, and the discount and grand total.](/images/docs/books-docs-transactional-entries-7-sale-discount-v4.png)
+
+A percent changes with the cart. An amount stays the same. RareBooks splits the discount over the items, so the tax, the reports, and a return of only some items use the correct amounts. The receipt shows all discounts in one **Discount** line.
+
+A sale discount does not combine with other discounts:
+
+- To give a sale discount, first remove the discounts on the items. To give a discount on one item, first remove the sale discount.
+- If a pricing rule or a coupon gives a discount or a free item, you cannot give a sale discount. If a rule or coupon starts to apply later, RareBooks removes the sale discount and shows a message.
+- If you change to a customer with a different currency, RareBooks removes a sale discount that is an amount.
+
+### Limit the Discounts
+
+To limit what cashiers can take off, enter a **Maximum Discount %** in the POS profile, or in the **POS Settings** tab if you sell without a profile. The limit applies to each item discount and to the sale discount, as a percent or as an amount. The discount dialog shows the maximum, and RareBooks does not save a sale with a higher discount. The limit does not apply to pricing rules, coupons, or returns.
 
 ## Return a Sale
 
@@ -165,11 +206,11 @@ To see all shifts, search for `POS Opening Shift` or `POS Closing Shift`. The li
 
 - Tap **POS** in the bottom tabs to open it.
 - The cart bar at the bottom shows the number of items and the grand total. Tap it to open the cart.
-- In the cart, tap a row to change its **Rate** and **Discount %**. To change the batch, the serial numbers, or the unit, use a computer.
+- In the cart, tap **Add discount** under an item, or **Add sale discount** above the totals, to [give a discount](#give-a-discount). Tap a row to change its **Rate**. To change the batch, the serial numbers, or the unit, use a computer.
 - The **…** button in the header has the other actions, such as **Return Sales Invoice**, **Switch profile**, and **Close POS shift**.
 - Tap the back arrow in the header to leave the POS.
 
-![Phone POS cart sheet with two items, the totals, Hold, and Pay.](/images/docs/books-docs-transactional-entries-5-phone-cart-v4.png)
+![Phone POS cart sheet with two items, an Add discount button under each item, Add sale discount above the totals, Hold, and Pay.](/images/docs/books-docs-transactional-entries-5-phone-cart-v4.png)
 
 ## Keyboard Shortcuts
 
