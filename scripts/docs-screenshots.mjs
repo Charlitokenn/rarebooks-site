@@ -122,9 +122,9 @@ const SHOTS = [
       await prepareDiscounts(page);
       // The app drops this address once the dialog is open, so open it again rather than reload.
       await page.goto(`${SITE}/books/settings?tab=POSSettings`, { waitUntil: "networkidle", timeout: TIMEOUT });
-      const maximum = page.getByRole("dialog").getByText("Maximum Discount %", { exact: true });
+      const maximum = page.getByRole("dialog").getByText("Maximum Discount Amount", { exact: true });
       await maximum.waitFor({ timeout: TIMEOUT });
-      await maximum.scrollIntoViewIfNeeded({ timeout: TIMEOUT });
+      await maximum.evaluate((label) => label.scrollIntoView({ block: "center" }));
       await settle(page);
     },
   },
@@ -137,6 +137,23 @@ const SHOTS = [
       const dialog = page.getByRole("dialog", { name: "Sale discount" });
       await dialog.getByRole("button", { name: "10%" }).click({ timeout: TIMEOUT });
       await dialog.getByRole("button", { name: "Remove discount" }).waitFor({ timeout: TIMEOUT });
+      await settle(page);
+    },
+  },
+  {
+    file: "books-docs-transactional-entries-8-discount-warning-v4.png",
+    route: "/books/pos",
+    async ready(page) {
+      await fillCart(page, 2);
+      await page.getByRole("button", { name: "Add sale discount" }).click({ timeout: TIMEOUT });
+      const dialog = page.getByRole("dialog", { name: "Sale discount" });
+      await dialog.getByRole("button", { name: "10%" }).click({ timeout: TIMEOUT });
+      await dialog.getByRole("button", { name: "Done" }).click({ timeout: TIMEOUT });
+      // The percent grows past the maximum with the cart.
+      for (let extra = 0; extra < 2; extra++) {
+        await page.getByText("Claw hammer", { exact: true }).first().click({ timeout: TIMEOUT });
+      }
+      await page.getByRole("status").getByText("The maximum is").waitFor({ timeout: TIMEOUT });
       await settle(page);
     },
   },
@@ -328,17 +345,17 @@ async function signInManager(page, managerSkip) {
   if (status !== 200) throw new Error(`Could not sign in as ${MANAGER_USER} (HTTP ${status}).`);
 }
 
-/** Lets the seeded counter give discounts, up to 20% (spec 0050); its settings are read when a page loads. */
-async function prepareDiscounts(page) {
+/** Lets the seeded counter give discounts, up to 20% and `amount` a sale (spec 0050); its settings are read when a page loads. */
+async function prepareDiscounts(page, amount = 50) {
   await write(page, "PUT", "Books Accounting Settings", "Books Accounting Settings", { enable_discounting: 1 });
-  const allowed = { can_edit_discount: 1, max_discount_percent: 20 };
+  const allowed = { can_edit_discount: 1, max_discount_percent: 20, max_discount_amount: amount };
   await write(page, "PUT", "Books Pos Settings", "Books Pos Settings", allowed);
   await write(page, "PUT", "Books Pos Profile", SEED_PROFILE, allowed);
 }
 
-/** Two items in the cart of the seeded counter, with discounts allowed. */
-async function fillCart(page) {
-  await prepareDiscounts(page);
+/** Two items in the cart of the seeded counter, with discounts allowed up to `amount` a sale. */
+async function fillCart(page, amount) {
+  await prepareDiscounts(page, amount);
   await page.reload({ waitUntil: "networkidle", timeout: TIMEOUT });
   const picker = page.getByTestId("pos-profile-picker");
   if (await picker.count()) await picker.getByText(SEED_PROFILE).first().click({ timeout: TIMEOUT });

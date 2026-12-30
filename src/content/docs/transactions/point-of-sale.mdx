@@ -27,7 +27,7 @@ Use the POS to sell over the counter. RareBooks records each sale as a sales inv
 
 The setup wizard fills the inventory and the accounts in the **POS Settings** tab. Check them before your first sale.
 
-![POS Settings tab with the inventory, the accounts, the POS UI, the item visibility, the switches, and Maximum Discount %.](/images/docs/books-docs-transactional-entries-1-pos-settings-v4.png)
+![POS Settings tab with the item visibility, the switches, Maximum Discount %, and Maximum Discount Amount.](/images/docs/books-docs-transactional-entries-1-pos-settings-v4.png)
 
 | Field | Description |
 | --- | --- |
@@ -40,6 +40,7 @@ The setup wizard fills the inventory and the accounts in the **POS Settings** ta
 | Can Change Rate | Cashiers can change the rate of an item. |
 | Can Change Discount | Cashiers can give discounts. This also needs **Enable Discount Accounting**. See [Give a Discount](#give-a-discount). |
 | Maximum Discount % | The most that a cashier can take off an item or a sale. `0` means no limit. A POS profile uses its own value, not this one. |
+| Maximum Discount Amount | The most that a cashier can take off one whole sale, with all discounts together, in the currency of your company. `0` means no limit. A POS profile uses its own value, not this one. See [Limit the Discounts](#limit-the-discounts). |
 | Ignore Pricing Rule | POS sales do not use pricing rules or coupons. |
 
 For scale barcodes that hold the item code and the weight in grams, turn on **Weight Enabled Barcode**. Then fill the **Barcode** section. This section shows only when **Enable Barcodes** is on.
@@ -54,7 +55,7 @@ For example, a shop with two locations makes one profile for each location, each
 | --- | --- |
 | Inventory | The location that the sales of this profile take stock from. |
 | Counter Cash Account | Optional. The cash account of this counter's drawer. If it is empty, the profile uses the **Counter Cash Account** of POS Settings. |
-| Can Change Discount, Maximum Discount % | The same as in POS Settings, for the sales of this profile. A profile with a **Maximum Discount %** of `0` has no limit, also when POS Settings has one. |
+| Can Change Discount, Maximum Discount %, Maximum Discount Amount | The same as in POS Settings, for the sales of this profile. A profile with a maximum of `0` does not have that limit, also when POS Settings has one. |
 | Users | The users who can sell under this profile. A user can be listed on more than one profile. |
 
 Who can use which profile:
@@ -147,9 +148,20 @@ A sale discount does not combine with other discounts:
 
 ### Limit the Discounts
 
-To limit what cashiers can take off, enter a **Maximum Discount %** in the POS profile, or in the **POS Settings** tab if you sell without a profile. The limit applies to each item discount and to the sale discount, as a percent or as an amount. The discount dialog shows the maximum, and RareBooks does not save a sale with a higher discount. The limit does not apply to pricing rules, coupons, or returns.
+To limit what cashiers can take off, enter one or both of these limits in the POS profile, or in the **POS Settings** tab if you sell without a profile:
 
-While the POS is on, the limit also applies to the normal sales invoices of users who cannot change the POS settings. See [Roles and Permissions](/getting-started/roles-and-permissions/).
+- **Maximum Discount %** applies to each item discount and to the sale discount, as a percent or as an amount.
+- **Maximum Discount Amount** applies to one whole sale. RareBooks adds up all the discounts that the cashier gives on the sale. If the sale is in a different currency, RareBooks converts the limit with the exchange rate of the sale.
+
+If you set both, the lower limit applies. For example, with a maximum of 10% and 50.00, a sale of 200.00 can get 20.00 off, and a sale of 1,000.00 can get 50.00 off. A limit of `0` is off, and the other limit still works. The limits do not apply to pricing rules, coupons, or returns.
+
+The discount dialog shows the most that you can take off. A sale can also go above a limit later, for example when you add items to a sale with a percent discount. The cart then shows a warning with the maximum, and you cannot pay or hold the sale. Lower the discount or remove it, and the warning goes away.
+
+![POS cart with a sale discount above the maximum amount, a warning that shows the maximum, and the pay button turned off.](/images/docs/books-docs-transactional-entries-8-discount-warning-v4.png)
+
+If you change a limit, it also applies to held sales when you open them. You can always take the payment of a submitted sale.
+
+While the POS is on, the limits also apply to the normal sales invoices of users who cannot change the POS settings. See [Roles and Permissions](/getting-started/roles-and-permissions/).
 
 ## Return a Sale
 
