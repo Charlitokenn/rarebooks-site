@@ -1,11 +1,11 @@
 ---
 title: "Notifications"
-description: "Get push notifications on your phone or computer when a customer pays, when stock runs low, and when your subscription needs a payment."
+description: "Get push notifications on your phone or computer when a customer pays, when items are sold, when stock runs low, and when your subscription needs a payment."
 sidebar:
   order: 6
 ---
 
-RareBooks can send push notifications to your phone or computer, also when RareBooks is closed. You get a notification when a customer pays, when a buyer places an order in your [online store](/online-store/set-up-your-store/), when an item reaches its reorder level, and when your subscription needs a payment. You turn notifications on for each device that you use.
+RareBooks can send push notifications to your phone or computer, also when RareBooks is closed. You get a notification when a customer pays, when items are sold at the POS or in your online store, when a buyer places an order in your [online store](/online-store/set-up-your-store/), when an item reaches its reorder level, and when your subscription needs a payment. You turn notifications on for each device that you use.
 
 ## Turn On Notifications
 
@@ -35,15 +35,16 @@ RareBooks stops sending notifications to a device that has not opened RareBooks 
 
 ## Who Gets Notifications
 
-Users with the **Books Manager** or the **System Manager** role get the notifications, on each device where they turned them on. Users with the **Books User** role get only **New online order**. A user who is [limited to some locations](/settings/location-tracking/#limit-users-to-locations) gets it only for the orders that they can see.
+Users with the **Books Manager** or the **System Manager** role get the notifications, on each device where they turned them on. Users with the **Books User** role get only **New online order**. A user who is [limited to some locations](/settings/location-tracking/#limit-users-to-locations) gets it only for the orders that they can see. In the same way, a manager who is limited to some locations gets the **Items sold** notifications, and the **Payment received** notification of a POS sale, only for the sales that they can open.
 
-The user who submits a payment, or marks an online order as paid, does not get its **Payment received** notification. Every other manager gets it, and every **Low stock** notification goes to all managers, also the user whose document dropped the stock. Each notification is in the language of the user.
+The user who submits a payment, or marks an online order as paid, does not get its **Payment received** notification. Every other manager gets it. In the same way, the user who makes a POS sale, or fulfills an online order, does not get its **Items sold** notifications. Every **Low stock** notification goes to all managers, also the user whose document dropped the stock. Each notification is in the language of the user.
 
 ## Events
 
 | Notification | When It Is Sent | Tap It To Open |
 | --- | --- | --- |
-| **Payment received** | When a customer pays, for example "Riya Kapoor paid $25.00". A POS sale sends one notification for the sale. An online order sends one when you mark it as paid. A cancelled payment and a payment to a supplier send nothing. | The payment, the POS invoice, or the online order |
+| **Payment received** | When a customer pays, for example "Riya Kapoor paid $25.00". A POS sale sends one notification for the sale. When the sale has one item and **Items sold** already shows the same amount, RareBooks sends only that one. An online order sends one when you mark it as paid. A cancelled payment and a payment to a supplier send nothing. | The payment, the POS invoice, or the online order |
+| **Items sold** | When you submit a POS sale or fulfill an online order. RareBooks sends one notification for each item, for example "Sold: 2 pcs Hammer" with "10 pcs left. Paid $54.00, discount $6.00". See [Items Sold](#items-sold). | The POS invoice, or the online order |
 | **New online order** | When a buyer places an order in the online store. It shows the order number, the total, and delivery or the pickup point, but not the name of the buyer. | The [online order](/online-store/online-orders/) |
 | **Low stock** | When the stock of an item drops to its reorder level or lower, for example "Low stock: Cement 50kg bag". RareBooks sends it once. It sends it again only after the stock goes above the reorder level and then drops again. When you change the reorder level of an item, or turn on **Track Inventory**, RareBooks checks the stock at once, so a level above the current stock sends the notification when you save the item. | The item |
 | **Daily low stock reminder** | Once a day, at about 08:00 in the time zone of your site, while items stay at or below their reorder level. One item shows its name. Two or more show as "Low stock items" with the count, and the first three items. | The item, or the [Stock Balance](/inventory/stock-balance/) report |
@@ -53,11 +54,34 @@ Low stock uses the total stock of the item at all locations. To set the reorder 
 
 If RareBooks is open on the device, the notification still shows as a system notification. When you tap a notification, RareBooks opens the page in an open RareBooks tab, or in a new window.
 
+## Items Sold
+
+An **Items sold** notification shows:
+
+- The quantity sold, and the stock that is left at all locations together. An item without **Track Inventory** shows no stock.
+- The amount for the item, with tax and after every discount, and the discount when there is one. If the customer has not paid all of it, the notification says "partly paid" or "not paid yet". If loyalty points helped to pay the whole sale, it says "points used".
+- The picture of the item, if it has one.
+
+A sale sends at most five of these, for the items with the highest amounts. If the sale has more items, one more notification tells you how many, with the total of the sale.
+
+A refund, a cancelled sale, and an amended sale send no **Items sold** notification. A payment that you take later for a POS sale sends only **Payment received**.
+
+### Which Devices Show the Picture
+
+| Device | Picture |
+| --- | --- |
+| Android phone with Chrome | Small beside the text, and large when you open the notification |
+| Computer with Chrome or Edge | Small beside the text, and large where the computer supports it |
+| Firefox | Small beside the text |
+| iPhone, iPad, and Safari | No picture. The text is the same. |
+
+Only a user who is signed in and can see the item gets its picture. If you are signed out, or the connection is slow, the notification shows the RareBooks icon in place of the picture.
+
 ## Notifications Settings
 
-The **Notifications** tab of **Settings** turns each event on or off for the whole shop. All five events are on by default.
+The **Notifications** tab of **Settings** turns each event on or off for the whole shop. All six events are on by default.
 
-![Notifications tab of the settings with the Payment received, New online order, Low stock, Daily low stock reminder, and Subscription switches.](/images/docs/books-docs-notifications-1-settings-tab-v4.png)
+![Notifications tab of the settings with the Payment received, Items sold, New online order, Low stock, Daily low stock reminder, and Subscription switches.](/images/docs/books-docs-notifications-1-settings-tab-v4.png)
 
 1. Click **Setup** > **Settings** in the sidebar, and open the **Notifications** tab.
 2. Turn off the events that you do not want.
