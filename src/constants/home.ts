@@ -33,8 +33,8 @@ export interface HomeCopy {
     title: string;
     price: string;
     period: string;
-    /** Abroad only: the monthly price and the yearly saving. */
-    note?: string;
+    /** The other period's price and what paying by the year saves. */
+    note: string;
     primary: string;
     /** The link under the card to /pricing (spec 0020 AC-14). */
     more: string;
@@ -112,7 +112,6 @@ const trial = (setUp: string, decide: string) => ({
 
 const pricing = {
   title: "One plan. Everything included.",
-  period: "a year",
   primary: "Start free trial",
   more: "See full pricing",
 };
@@ -160,7 +159,7 @@ export const homeCopy: { local: HomeCopy; abroad: HomeCopy } = {
       ...hero,
       title: "Your stock and sales, always *current*",
       lead: "RareBooks turns your notebooks into live records: what's on the shelf, what's selling and what you're earning, on your phone or computer.",
-      priceLine: "Free for {freeDays} days, then TZS {tzsYear} a year. We can set up your shop for you.",
+      priceLine: "Free for {freeDays} days, then TZS {tzsMonth} a month. We can set up your shop for you.",
     },
     trust,
     features: features(
@@ -168,18 +167,20 @@ export const homeCopy: { local: HomeCopy; abroad: HomeCopy } = {
     ),
     trial: trial(
       "Do it yourself, or let us set up your shop: your items, opening stock and the customers who owe you.",
-      "Pay TZS {tzsYear} for the year by mobile money and keep going. If not, we send you all your records as CSV files.",
+      "Pay TZS {tzsMonth} for a month by M-Pesa and keep going. If not, we send you all your records as CSV files.",
     ),
     pricing: {
       ...pricing,
-      price: "TZS {tzsYear}",
+      price: "TZS {tzsMonth}",
+      period: "a month",
+      note: "or TZS {tzsYear} a year, {tzsMonthsFree} months free.",
       setup: {
-        text: "Want us to set up your shop? Quick start is {quickStart}, and it comes back as 3 free months.",
+        text: "Want us to set up your shop? Quick start is {quickStart}, and it comes back as 3 free months on the yearly plan.",
         button: "Talk to us",
       },
     },
     faq: faq(
-      "by mobile money",
+      "by M-Pesa",
       "Yes. Our quick start ({quickStart}) enters your items, opening stock and the customers who owe you. We can also type in your old notebooks; ask us for a price.",
     ),
     cta,
@@ -203,6 +204,7 @@ export const homeCopy: { local: HomeCopy; abroad: HomeCopy } = {
     pricing: {
       ...pricing,
       price: "USD {usdYear}",
+      period: "a year",
       note: "or USD {usdMonth} a month. Save USD {usdSaving} with yearly.",
     },
     faq: faq(

@@ -4,8 +4,6 @@
 interface __BaseEnv_Env {
   DB: D1Database;
   RESEND_API_KEY: string;
-  CLICKPESA_CLIENT_ID: string;
-  CLICKPESA_API_KEY: string;
   // Spec 0014 (self serve onboarding).
   ONBOARDING_KV: KVNamespace;
   CONTROL_SITE_URL: string;

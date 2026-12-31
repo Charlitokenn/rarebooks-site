@@ -3,7 +3,7 @@
 // placeholders are filled by `fill` with `pricingValues` (src/lib/marketing/pricing.ts); `*word*` in a
 // headline is its one MkHighlight word. The closing band is HomeCta with the homepage's own copy.
 
-export type PlanId = "tz" | "yearly" | "monthly";
+export type PlanId = "yearly" | "monthly";
 
 export interface PlanCopy {
   id: PlanId;
@@ -38,7 +38,7 @@ export interface PricingCopy {
 }
 
 const description =
-  "One plan with every feature: TZS {tzsYear} a year in Tanzania, or USD {usdMonth} a month or USD {usdYear} a year elsewhere. Start with a {freeDays} day free trial, no card needed.";
+  "One plan with every feature: TZS {tzsMonth} a month or TZS {tzsYear} a year in Tanzania, or USD {usdMonth} a month or USD {usdYear} a year elsewhere. Start with a {freeDays} day free trial, no card needed.";
 
 const plansTitle = "One plan for your whole *shop*";
 const unlimited = "Every plan includes unlimited users and devices.";
@@ -84,15 +84,23 @@ export const pricingCopy: { local: PricingCopy; abroad: PricingCopy } = {
     description,
     plans: {
       title: plansTitle,
-      lead: "Try every feature free for {freeDays} days, with no card needed. Then pay once a year by mobile money.",
+      lead: "Try every feature free for {freeDays} days, with no card needed. Then pay TZS {tzsMonth} a month, or TZS {tzsYear} a year and save TZS {tzsSaving}.",
       cards: [
         {
-          id: "tz",
-          badge: "The plan",
-          name: "RareBooks",
+          id: "monthly",
+          badge: "Most flexible",
+          name: "Monthly",
+          price: "TZS {tzsMonth}",
+          period: "a month",
+          note: "Pay by M-Pesa, one month or several at a time. Nothing renews on its own.",
+          primary,
+        },
+        {
+          id: "yearly",
+          name: "Yearly",
           price: "TZS {tzsYear}",
           period: "a year",
-          note: "Pay by mobile money. Nothing renews on its own.",
+          note: "Save TZS {tzsSaving} on paying monthly. Nothing renews on its own.",
           primary,
         },
       ],
@@ -104,8 +112,8 @@ export const pricingCopy: { local: PricingCopy; abroad: PricingCopy } = {
     },
     included,
     faq: faq(
-      "By mobile money through ClickPesa, one year at a time, from the Subscription page in RareBooks. We email you a receipt for every payment (not a TRA fiscal receipt).",
-      "Yes. Nothing renews on its own: you pay for one year at a time and decide again each year. You can export your records as CSV files at any time, even when your site is read only.",
+      "By M-Pesa, monthly or yearly. The Subscription page in RareBooks shows our Lipa Namba and your amount. Pay, send us the M-Pesa message, and we confirm it by hand. We email you a receipt for every payment (not a TRA fiscal receipt).",
+      "Yes. Nothing renews on its own: you pay for the months or the year you want, and decide again each time. You can export your records as CSV files at any time, even when your site is read only.",
     ),
   },
   abroad: {

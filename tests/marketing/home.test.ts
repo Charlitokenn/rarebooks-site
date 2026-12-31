@@ -5,8 +5,8 @@ import { fill, splitHighlight } from "../../src/lib/marketing/home.ts";
 
 test("fill inserts each value exactly as stored", () => {
   assert.equal(
-    fill("Free for {freeDays} days, then TZS {tzsYear} a year.", { freeDays: 21, tzsYear: "300,000" }),
-    "Free for 21 days, then TZS 300,000 a year.",
+    fill("Free for {freeDays} days, then TZS {tzsYear} a year.", { freeDays: 21, tzsYear: "400,000" }),
+    "Free for 21 days, then TZS 400,000 a year.",
   );
   assert.equal(fill("${usdYear} a year", { usdYear: "399" }), "$399 a year");
 });
@@ -32,7 +32,7 @@ test("splitHighlight finds the one highlighted word", () => {
 // Spec 0019 AC-3, AC-4, AC-7, AC-9, AC-10: the copy filled from the real constants, in both versions.
 import { homeCopy, type HomeCopy } from "../../src/constants/home.ts";
 import { hostedPlan, localServices } from "../../src/constants/pricing.ts";
-import { hasQuote, homeValues, shotName } from "../../src/lib/marketing/home.ts";
+import { hasQuote, homeValues, monthsFree, shotName } from "../../src/lib/marketing/home.ts";
 
 const values = homeValues({
   trial: { freeDays: 21, payFromDay: 22, readOnlyFromDay: 26, removedOnDay: 30 },
@@ -67,15 +67,24 @@ test("no 30 day trial wording, and the FAQ gives the four trial days", () => {
   }
 });
 
-test("Tanzania gets TZS and the quick start line, abroad gets USD and the saving", () => {
-  assert.equal(fill(homeCopy.local.pricing.price, values), "TZS 300,000");
+test("Tanzania leads with the month (spec 0053 AC-20) and gets the quick start line, abroad gets USD and the saving", () => {
+  assert.equal(fill(homeCopy.local.pricing.price, values), "TZS 40,000");
+  assert.equal(homeCopy.local.pricing.period, "a month");
+  assert.equal(fill(homeCopy.local.pricing.note, values), "or TZS 400,000 a year, 2 months free.");
+  assert.match(fill(homeCopy.local.hero.priceLine, values), /then TZS 40,000 a month\./);
   assert.equal(
     fill(homeCopy.local.pricing.setup!.text, values),
-    "Want us to set up your shop? Quick start is TZS 75,000, and it comes back as 3 free months.",
+    "Want us to set up your shop? Quick start is TZS 75,000, and it comes back as 3 free months on the yearly plan.",
   );
   assert.equal(fill(homeCopy.abroad.pricing.price, values), "USD 399");
-  assert.equal(fill(homeCopy.abroad.pricing.note!, values), "or USD 39 a month. Save USD 69 with yearly.");
+  assert.equal(homeCopy.abroad.pricing.period, "a year");
+  assert.equal(fill(homeCopy.abroad.pricing.note, values), "or USD 39 a month. Save USD 69 with yearly.");
   assert.equal(homeCopy.abroad.pricing.setup, undefined);
+});
+
+test("the year saves a whole number of months in Tanzania (spec 0053 AC-20)", () => {
+  assert.equal(monthsFree(hostedPlan.priceTZS), 2);
+  assert.ok(Number.isInteger(monthsFree(hostedPlan.priceTZS)), "the copy says {n} months free");
 });
 
 test("the features keep their order and pick the screenshot set by country", () => {

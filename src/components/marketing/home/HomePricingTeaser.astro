@@ -32,7 +32,7 @@ const included = AppConfig.hostedPlan.features.slice(0, 4);
           <span class="font-mk-serif text-mk-h1 whitespace-nowrap text-mk-ink">{fill(copy.price, values)}</span>
           <span class="ml-1 text-mk-body text-mk-subtle">{copy.period}</span>
         </p>
-        {copy.note && <p class="mt-2 text-mk-body text-mk-subtle">{fill(copy.note, values)}</p>}
+        <p class="mt-2 text-mk-body text-mk-subtle">{fill(copy.note, values)}</p>
         {
           signedIn ? (
             <MkButton href={welcomePath} size="lg" data-cta-location="pricing" class="mt-6 max-sm:w-full">

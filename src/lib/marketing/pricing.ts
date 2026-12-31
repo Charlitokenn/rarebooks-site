@@ -25,7 +25,6 @@ export function pricingValues(sources: PricingSources): Record<string, string | 
 
 // AC-7: the plan names the old Pricing.astro sent, so the trial_interest history carries on.
 const planNames: Record<PlanId, string> = {
-  tz: "RareBooks",
   yearly: "RareBooks Yearly",
   monthly: "RareBooks Monthly",
 };
@@ -48,7 +47,7 @@ export interface PlanView {
   period: string;
   note: string;
   extra?: string;
-  /** The abroad Yearly card, drawn with the brand border (AC-5). */
+  /** The first card of each version, drawn with the brand border (AC-5, spec 0053 AC-20). */
   featured: boolean;
   features: string[];
   button: CtaButton;
@@ -92,7 +91,7 @@ export function pricingView(countryCode: string | undefined, signedIn: boolean):
     plans: {
       title: copy.plans.title,
       lead: text(copy.plans.lead),
-      cards: copy.plans.cards.map((card) => ({
+      cards: copy.plans.cards.map((card, index) => ({
         id: card.id,
         headingId: `pricing-plan-${card.id}`,
         badge: card.badge,
@@ -101,7 +100,7 @@ export function pricingView(countryCode: string | undefined, signedIn: boolean):
         period: card.period,
         note: text(card.note),
         extra: card.extra && text(card.extra),
-        featured: card.id === "yearly",
+        featured: index === 0,
         features: AppConfig.hostedPlan.features,
         button: planButton(card.id, card.primary),
       })),
@@ -126,12 +125,12 @@ export function pricingView(countryCode: string | undefined, signedIn: boolean):
 export interface JsonLdSources {
   urls: { rootUrl: string };
   hostedPlan: {
-    priceTZS: { yearly: string };
+    priceTZS: { monthly: string; yearly: string };
     priceUSD: { monthly: string; yearly: string };
   };
 }
 
-// "300,000" → "300000": Schema.org prices carry no thousands separators.
+// "400,000" → "400000": Schema.org prices carry no thousands separators.
 const bare = (price: string) => price.replaceAll(",", "");
 
 function offer(url: string, name: string, price: string, priceCurrency: string, unitCode: "ANN" | "MON") {
@@ -152,7 +151,7 @@ function offer(url: string, name: string, price: string, priceCurrency: string, 
 
 /**
  * The one fixed structured data block for /pricing (AC-13): the same for every visitor, so it lists all
- * three prices, while the page body shows only the visitor's own currency.
+ * four prices, while the page body shows only the visitor's own currency.
  */
 export function pricingJsonLd(sources: JsonLdSources) {
   const url = `${sources.urls.rootUrl}/pricing`;
@@ -165,6 +164,7 @@ export function pricingJsonLd(sources: JsonLdSources) {
     operatingSystem: "Web",
     url,
     offers: [
+      offer(url, "RareBooks Monthly (TZS)", bare(priceTZS.monthly), "TZS", "MON"),
       offer(url, "RareBooks Yearly (TZS)", bare(priceTZS.yearly), "TZS", "ANN"),
       offer(url, "RareBooks Monthly", bare(priceUSD.monthly), "USD", "MON"),
       offer(url, "RareBooks Yearly", bare(priceUSD.yearly), "USD", "ANN"),

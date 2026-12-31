@@ -4,7 +4,7 @@
 // show different prices.
 export const hostedPlan = {
   name: "RareBooks",
-  priceTZS: { yearly: "300,000" },
+  priceTZS: { monthly: "40,000", yearly: "400,000", yearlySaving: "80,000" },
   priceUSD: { monthly: "39", yearly: "399", yearlySaving: "69" },
   features: [
     "Double entry accounting",
@@ -102,7 +102,7 @@ export const localServices: ServiceOffer[] = [
   {
     name: "Quick start",
     price: "TZS 75,000",
-    priceNote: "Comes back as 3 free months",
+    priceNote: "Comes back as 3 free months on the yearly plan",
     blurb:
       "We set up your shop for you, so you're selling on RareBooks by day 3.",
     features: [

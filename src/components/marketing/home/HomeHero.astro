@@ -4,7 +4,7 @@
 import { AppConfig } from "../../../constants";
 import { welcomeLabel, type HomeCopy } from "../../../constants/home.ts";
 import { welcomePath } from "../../../constants/welcome.ts";
-import { fill, splitHighlight } from "../../../lib/marketing/home.ts";
+import { fill, homeValues, splitHighlight } from "../../../lib/marketing/home.ts";
 import MkButton from "../MkButton.astro";
 import MkHeading from "../MkHeading.astro";
 import MkHighlight from "../MkHighlight.astro";
@@ -18,14 +18,8 @@ interface Props {
 }
 
 const { copy, local, signedIn } = Astro.props;
-const { trial, hostedPlan } = AppConfig;
 const [before, word, after] = splitHighlight(copy.title);
-const priceLine = fill(copy.priceLine, {
-  freeDays: trial.freeDays,
-  tzsYear: hostedPlan.priceTZS.yearly,
-  usdYear: hostedPlan.priceUSD.yearly,
-  usdMonth: hostedPlan.priceUSD.monthly,
-});
+const priceLine = fill(copy.priceLine, homeValues(AppConfig));
 ---
 
 <MkSection tone="canvas" labelledby="home-hero-title" padding="pt-12 pb-16 md:pt-20 md:pb-28">

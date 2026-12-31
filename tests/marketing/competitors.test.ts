@@ -179,7 +179,7 @@ test("no RareBooks field makes a stale claim, competitor text may (AC-5)", () =>
 test("RareBooks prices show in the visitor's own currency (AC-6)", () => {
   const local = rareBooksRowsFor(true);
   const abroad = rareBooksRowsFor(false);
-  assert.equal(local.price, "TZS 300,000 a year, everything included");
+  assert.equal(local.price, "TZS 40,000 a month or TZS 400,000 a year, everything included");
   assert.equal(abroad.price, "USD 39 a month or USD 399 a year, everything included");
   assert.equal(local.trial, "21 days, no card needed");
   for (const key of rowOrder.filter((row) => row !== "price")) assert.equal(local[key], abroad[key]);
@@ -193,7 +193,7 @@ test("RareBooks prices show in the visitor's own currency (AC-6)", () => {
     assert.doesNotMatch(filledAbroad.join("\n"), /TZS/, entry.slug);
     assert.doesNotMatch([...filledLocal, ...filledAbroad].join("\n"), /[{}]/, entry.slug);
   }
-  assert.match(fillRareBooks(fixture().bestForRareBooks, true), /TZS 300,000 a year/);
+  assert.match(fillRareBooks(fixture().bestForRareBooks, true), /TZS 40,000 a month or TZS 400,000 a year/);
   assert.match(fillRareBooks(fixture().bestForRareBooks, false), /USD 39 a month or USD 399 a year/);
   assert.deepEqual(all(rawPricePlaceholders), []);
   const raw = fixture();

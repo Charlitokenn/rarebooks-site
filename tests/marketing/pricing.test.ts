@@ -29,7 +29,7 @@ test("every placeholder in both versions has a value (AC-17)", () => {
   const local = allText(pricingCopy.local);
   const abroad = allText(pricingCopy.abroad);
   for (const text of [local, abroad]) assert.doesNotMatch(text, /[{}]/);
-  assert.match(local, /TZS 300,000/);
+  assert.match(local, /pay TZS 40,000 a month, or TZS 400,000 a year and save TZS 80,000\./);
   assert.match(abroad, /USD 399 a year/);
   // Abroad prices name their currency, never a bare $ (CAD, AUD and others use $ too).
   for (const text of [local, abroad]) assert.doesNotMatch(text, /\$/);
@@ -38,16 +38,21 @@ test("every placeholder in both versions has a value (AC-17)", () => {
 });
 
 test("the yearly saving is twelve months less the yearly price (AC-17)", () => {
-  const { monthly, yearly, yearlySaving } = AppConfig.hostedPlan.priceUSD;
-  assert.equal(Number(yearlySaving), Number(monthly) * 12 - Number(yearly));
+  const plain = (price: string) => Number(price.replaceAll(",", ""));
+  for (const { monthly, yearly, yearlySaving } of [AppConfig.hostedPlan.priceUSD, AppConfig.hostedPlan.priceTZS]) {
+    assert.equal(plain(yearlySaving), plain(monthly) * 12 - plain(yearly));
+  }
 });
 
-test("Tanzania gets one TZS plan and the two setup offers (AC-3, AC-4, AC-6, AC-8)", () => {
+test("Tanzania gets Monthly first, then Yearly, in TZS, and the two setup offers (AC-6, AC-8, spec 0053 AC-20)", () => {
   const view = pricingView("TZ", false);
   assert.equal(view.local, true);
   assert.deepEqual(
     view.plans.cards.map((c) => [c.headingId, c.badge, c.price, c.period, c.featured]),
-    [["pricing-plan-tz", "The plan", "TZS 300,000", "a year", false]],
+    [
+      ["pricing-plan-monthly", "Most flexible", "TZS 40,000", "a month", true],
+      ["pricing-plan-yearly", undefined, "TZS 400,000", "a year", false],
+    ],
   );
   assert.equal(view.plans.cards[0].features, AppConfig.hostedPlan.features);
   // Only shillings show to a Tanzania visitor: no dollar price anywhere in the body.
@@ -57,7 +62,7 @@ test("Tanzania gets one TZS plan and the two setup offers (AC-3, AC-4, AC-6, AC-
     ["Digitize your notebooks", "Quick start"],
   );
   assert.equal(view.faq.items.length, 5);
-  assert.match(view.faq.items[1].answer, /ClickPesa/);
+  assert.match(view.faq.items[1].answer, /^By M-Pesa, monthly or yearly\./);
   assert.equal(view.cta, homeCopy.local.cta);
 });
 
@@ -91,7 +96,8 @@ test("plan buttons start sign up, or go to /welcome when signed in (AC-7, spec 0
     pricingView(country, signedIn).plans.cards.map((c) => c.button);
 
   assert.deepEqual(buttons("TZ", false), [
-    { label: "Start free trial", href: "/auth/sign-up", ctaLocation: "pricing_page", planName: "RareBooks" },
+    { label: "Start free trial", href: "/auth/sign-up", ctaLocation: "pricing_page", planName: "RareBooks Monthly" },
+    { label: "Start free trial", href: "/auth/sign-up", ctaLocation: "pricing_page", planName: "RareBooks Yearly" },
   ]);
   assert.deepEqual(buttons("KE", false), [
     { label: "Start free trial", href: "/auth/sign-up", ctaLocation: "pricing_page", planName: "RareBooks Yearly" },
@@ -114,7 +120,7 @@ test("the included list keeps its seven groups, and the card list stays at eight
   assert.equal(AppConfig.hostedPlan.features.length, 8);
 });
 
-test("the structured data lists the three prices, bare and in their currencies (AC-13)", () => {
+test("the structured data lists the four prices, bare and in their currencies (AC-13, spec 0053 AC-20)", () => {
   const data = pricingJsonLd(AppConfig);
   assert.equal(data["@type"], "SoftwareApplication");
   assert.equal(data.url, "https://rarebooks.cc/pricing");
@@ -130,7 +136,8 @@ test("the structured data lists the three prices, bare and in their currencies (
       o.priceSpecification.referenceQuantity.unitCode,
     ]),
     [
-      ["RareBooks Yearly (TZS)", "300000", "TZS", data.url, "300000", "TZS", 1, "ANN"],
+      ["RareBooks Monthly (TZS)", "40000", "TZS", data.url, "40000", "TZS", 1, "MON"],
+      ["RareBooks Yearly (TZS)", "400000", "TZS", data.url, "400000", "TZS", 1, "ANN"],
       ["RareBooks Monthly", "39", "USD", data.url, "39", "USD", 1, "MON"],
       ["RareBooks Yearly", "399", "USD", data.url, "399", "USD", 1, "ANN"],
     ],

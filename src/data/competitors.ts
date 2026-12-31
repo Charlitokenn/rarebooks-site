@@ -96,7 +96,7 @@ export interface CompetitorEntry {
 // The RareBooks cell of each row (spec 0021, RareBooks row templates). Each claim is in
 // `hostedPlan.included` or checked on the demo shop (AC-5); when a feature goes from /books, change it here.
 // The price placeholders are allowed only in these two templates (AC-6).
-const priceLocal = "TZS {tzsYear} a year, everything included";
+const priceLocal = "TZS {tzsMonth} a month or TZS {tzsYear} a year, everything included";
 const priceAbroad = "USD {usdMonth} a month or USD {usdYear} a year, everything included";
 const sharedRows: Omit<Record<RowKey, string>, "price"> = {
   trial: "{freeDays} days, no card needed",
@@ -110,7 +110,7 @@ const sharedRows: Omit<Record<RowKey, string>, "price"> = {
 };
 
 /** The `{price}` text RareBooks prose may use: the visitor's own currency (AC-6). */
-const priceProseLocal = "TZS {tzsYear} a year";
+const priceProseLocal = "TZS {tzsMonth} a month or TZS {tzsYear} a year";
 const priceProseAbroad = "USD {usdMonth} a month or USD {usdYear} a year";
 
 /** Every placeholder RareBooks text may use, for the visitor's version: `homeValues` plus `{price}`. */

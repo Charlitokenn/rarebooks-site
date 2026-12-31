@@ -25,12 +25,18 @@ export function splitHighlight(text: string): [string, string, string] {
 export interface HomeSources {
   trial: { freeDays: number; payFromDay: number; readOnlyFromDay: number; removedOnDay: number };
   hostedPlan: {
-    priceTZS: { yearly: string };
+    priceTZS: { monthly: string; yearly: string; yearlySaving: string };
     priceUSD: { monthly: string; yearly: string; yearlySaving: string };
   };
   localServices: { price: string }[];
   emails: { supportEmail: string };
   urls: { docsHomePath: string };
+}
+
+/** How many months a year paid at once comes free: the yearly saving in months (spec 0053 AC-20). */
+export function monthsFree(price: { monthly: string; yearlySaving: string }): number {
+  const plain = (amount: string) => Number(amount.replaceAll(",", ""));
+  return plain(price.yearlySaving) / plain(price.monthly);
 }
 
 /** Every `{name}` the homepage copy uses, each from the one constant spec 0019 names for it. */
@@ -41,7 +47,10 @@ export function homeValues(sources: HomeSources): Record<string, string | number
     payFromDay: trial.payFromDay,
     readOnlyFromDay: trial.readOnlyFromDay,
     removedOnDay: trial.removedOnDay,
+    tzsMonth: hostedPlan.priceTZS.monthly,
     tzsYear: hostedPlan.priceTZS.yearly,
+    tzsSaving: hostedPlan.priceTZS.yearlySaving,
+    tzsMonthsFree: monthsFree(hostedPlan.priceTZS),
     usdYear: hostedPlan.priceUSD.yearly,
     usdMonth: hostedPlan.priceUSD.monthly,
     usdSaving: hostedPlan.priceUSD.yearlySaving,
